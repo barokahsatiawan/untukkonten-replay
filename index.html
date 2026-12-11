@@ -132,7 +132,7 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
    <button id="bStep" aria-label="Maju 1 candle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button>
    <button id="bSpd" aria-label="Kecepatan" class="spd">4x</button>
   </div>
-<div class="zb" id="zb"><button class="btn" id="zc1">Tutup zona 1</button><button class="btn" id="zc2">Tutup zona 2</button><button class="btn" id="zc3">Tutup zona 3</button></div>
+<div class="zb" id="zb"><button class="btn" id="zcAll">Close all</button></div>
 <div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:#000"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
  <p id="msg">Sekarang memakai <b>data contoh acak</b>, bukan harga asli. Unggah CSV dari MT5 PC untuk data sungguhan.</p>
@@ -319,10 +319,10 @@ const cl=a=>a.map(o=>({...o}));
 function openCandle(){startCandle();snaps.push({ci,balance,seq,positions:cl(positions),pend:cl(pend),history:cl(history)})}
 function back(){pause();if(!snaps.length)return;
   if(tk<=2&&snaps.length>1)snaps.pop();
-  const z=snaps[snaps.length-1];ci=z.ci;balance=z.balance;seq=z.seq;positions=cl(z.positions);pend=cl(z.pend).filter(o=>!o.hidden);history=cl(z.history);{const got=new Set([...positions,...history].map(p=>p.zsrc).filter(Boolean));for(const o of zoneLog)if(!got.has(o.id))pend.push({...o})}
+  const z=snaps[snaps.length-1];ci=z.ci;balance=z.balance;seq=z.seq;positions=cl(z.positions).filter(p=>!(p.zsrc&&zoneUsed.includes(p.zsrc)));pend=cl(z.pend).filter(o=>!o.hidden);history=cl(z.history);{const got=new Set([...positions,...history].map(p=>p.zsrc).filter(Boolean));for(const o of zoneLog)if(!got.has(o.id)&&!zoneUsed.includes(o.id))pend.push({...o})}
   startCandle();follow=true;toast('Mundur ke '+tAx(live.t));render()}
 function restart(){
-  pause();positions=[];history=[];pend=[];zoneLog=[];zoneNo=0;snaps=[];seq=1;bal0=balance=num('bal0')||1000;
+  pause();positions=[];history=[];pend=[];zoneLog=[];zoneUsed=[];zoneNo=0;snaps=[];seq=1;bal0=balance=num('bal0')||1000;
   $('lSym').textContent=$('symI').value||'SYMBOL';$('lDesc').textContent=$('descI').value;
   const st=fromInp($('start').value);ci=bars.findIndex(b=>b.t>=st);if(ci<0)ci=bars.length-1;
   from=Math.max(0,ci-Math.max(0,parseInt($('pre').value)||0));openCandle();follow=true;render();
@@ -367,11 +367,11 @@ function tuk(){
     const s=AC.createBufferSource();s.buffer=tukBufs[k];s.connect(gainN);s.start(t);tukNext=t+.07}catch(e){}
 }
 document.addEventListener('pointerdown',initAudio);document.addEventListener('touchend',initAudio);
-let zoneLog=[];
+let zoneLog=[],zoneUsed=[];
 function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.push({id:seq++,side,lot,open,t:nowT(),sl,tp});tuk()}
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
-function checkPend(){for(const o of pend.slice()){const hit=o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
+function checkPend(){for(const o of pend.slice()){if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
   if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=o.price}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
@@ -382,14 +382,15 @@ function armZones(){
   for(const r of rects.slice()){
     if(r.armed||r===drawing)continue;r.armed=true;
     if(r.i1===r.i2&&Math.abs(G.y(r.p1)-G.y(r.p2))<4){rects.splice(rects.indexOf(r),1);continue}
-    try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2))}catch(err){toast('Zona gagal: '+err.message)}}
+    r.no=zoneNo+1;try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2))}catch(err){toast('Zona gagal: '+err.message)}}
 }
 function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const r=[];for(let i=0;i<n;i++)r.push(+(lo+Math.random()*(hi-lo)).toFixed(digits));r.sort((x,y)=>side==='sell'?x-y:y-x);return r}
 function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(100,n));
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
-  for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,zn:no,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
-  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+' dipasang')}
+  const wait=side==='sell'?bid()>=lo:ask()<=hi;
+  for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
+  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+(wait?' menunggu harga keluar lalu menyentuh kotak':' menunggu harga menyentuh kotak'))}
 function zoneDrawn(lo,hi){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
   if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no);return}
@@ -404,7 +405,7 @@ function placePend(){const px=num('qPx'),lot=Math.round((num('qLot')||0)*100)/10
   $('pend').classList.remove('on');toast(n+' pending '+k+' dipasang');render()}
 function close(id,why){
   const i=positions.findIndex(p=>p.id===id);if(i<0)return;const p=positions[i],pr=pl(p);
-  balance+=pr;positions.splice(i,1);
+  balance+=pr;positions.splice(i,1);if(p.zsrc&&!zoneUsed.includes(p.zsrc))zoneUsed.push(p.zsrc);
   history.unshift({...p,close:p.side==='buy'?bid():ask(),ct:live.t+Math.round(cprog*tfMs),profit:pr,why});
   if(why)toast(why+' kena: '+sg(pr)+' USD');render();
 }
@@ -415,7 +416,7 @@ function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?b
 /* ---------- panels ---------- */
 let view='chart';
 function pxHTML(v){const s=fp(v);if(digits===3||digits===5)return s.slice(0,-3)+'<big>'+s.slice(-3,-1)+'</big><sup>'+s.slice(-1)+'</sup>';const c=digits>=2?2:1;return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
-function zbUpdate(){for(let no=1;no<=3;no++){const b=$('zc'+no),a=positions.filter(p=>p.zn===no).length,w=pend.filter(o=>o.zn===no&&o.hidden).length;b.disabled=!a;b.textContent='Tutup zona '+no+(a?' ('+a+')':'')}}
+function zbUpdate(){const b=$('zcAll'),a=positions.length;b.disabled=!a;b.textContent='Close all'+(a?' ('+a+')':'')}
 function render(){
   if(!live)return;zbUpdate();
   if(view==='chart'||view==='settings'){draw();$('pS').innerHTML=pxHTML(bid());$('pB').innerHTML=pxHTML(ask());
@@ -427,8 +428,14 @@ function zoneHTML(){
   for(const p of positions)if(p.zn){const z=zs.get(p.zn)||{side:p.side,n:0,v:0,w:0};z.n++;z.v+=pl(p);zs.set(p.zn,z)}
   for(const o of pend)if(o.zn&&o.hidden){const z=zs.get(o.zn)||{side:o.type[0]==='b'?'buy':'sell',n:0,v:0,w:0};z.w++;zs.set(o.zn,z)}
   if(!zs.size)return '';
-  return '<div class="sec">Zona</div>'+[...zs].sort((a,b)=>a[0]-b[0]).map(([no,z])=>`<div class="ord"><span class="n" style="font-weight:600">Zona ${no}, <span class="${z.side==='buy'?'bl':'rd'}">${z.side}</span></span><button data-zt="${no}">TP zona ${no}</button><span class="p" style="font-size:13px;color:var(--mut)">${z.n} posisi · ${money(z.v)} USD${z.w?' · '+z.w+' entry menunggu':''}</span></div>`).join('');
+  return '<div class="sec">Zona</div><div class="ord"><button data-zt="all">Close all</button></div>'+[...zs].sort((a,b)=>a[0]-b[0]).map(([no,z])=>`<div class="ord"><span class="n" style="font-weight:600">Zona ${no}, <span class="${z.side==='buy'?'bl':'rd'}">${z.side}</span></span><span class="p" style="font-size:13px;color:var(--mut)">${z.n} posisi · ${money(z.v)} USD${z.w?' · '+z.w+' entry menunggu':''}</span></div>`).join('');
 }
+function delZoneAt(px,py){
+  for(let k=rects.length-1;k>=0;k--){const r=rects[k],x1=G.x(r.i1)-cw/2,x2=G.x(r.i2)+cw/2,y1=G.y(r.p1),y2=G.y(r.p2);
+    if(px>=Math.min(x1,x2)&&px<=Math.max(x1,x2)&&py>=Math.min(y1,y2)&&py<=Math.max(y1,y2)){
+      rects.splice(k,1);let n=0;if(r.no){const before=pend.length;pend=pend.filter(o=>!(o.hidden&&o.zn===r.no));n=before-pend.length;zoneLog=zoneLog.filter(o=>o.zn!==r.no)}
+      toast('Zona dihapus'+(n?' ('+n+' entry menunggu dibatalkan)':''));render();return}}}
+function closeAll(){const n=positions.length;if(!n)return;let v=0;for(const p of positions.slice()){v+=pl(p);close(p.id,'')}toast('Close all: '+n+' posisi ditutup '+sg(v)+' USD');render()}
 function closeZone(no){
   const zp=positions.filter(p=>p.zn===no).sort((x,y)=>x.id-y.id);if(!zp.length)return;
   const p=zp[0],v=pl(p);close(p.id,'');toast('Zona '+no+': 1 posisi ditutup '+sg(v)+' USD'+(zp.length>1?' (sisa '+(zp.length-1)+')':''));render();
@@ -440,7 +447,7 @@ function applyLayerTP(){
     positions.forEach(set);pend.forEach(set);zoneLog.forEach(set)}
   render();
 }
-for(let no=1;no<=3;no++)$('zc'+no).onclick=()=>closeZone(no);
+$('zcAll').onclick=()=>closeAll();
 for(const side of['B','S'])for(let no=1;no<=3;no++)$('tp'+side+no).addEventListener('change',()=>{if(live)applyLayerTP()});
 function acct(){const fl=positions.reduce((s,p)=>s+pl(p),0),eq=balance+fl,mg=positions.reduce((s,p)=>s+p.open*p.lot*cs()/(num('lev')||500),0);return {fl,eq,mg}}
 function tradeView(){
@@ -542,7 +549,7 @@ $('bF').onclick=()=>toast('Indikator belum tersedia');
 $('sell').onclick=()=>order('sell');$('buy').onclick=()=>order('buy');
 const lotStep=d=>{$('lot').value=String(Math.max(.01,Math.round(((num('lot')||0)+d*(num('lstep')||.01))*100)/100))};
 $('lotP').onclick=()=>lotStep(1);$('lotM').onclick=()=>lotStep(-1);
-$('trade').onclick=e=>{{const zt=e.target.closest('[data-zt]');if(zt){closeZone(+zt.dataset.zt);return}}if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
+$('trade').onclick=e=>{{const zt=e.target.closest('[data-zt]');if(zt){closeAll();return}}if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
 $('bNew').onclick=()=>{const on=mode!=='p';mode=on?'p':'';for(const k of ['bX','bO'])$(k).classList.remove('on');$('bNew').classList.toggle('on',on);if(on)toast('Ketuk harga di chart untuk pending order');draw()};
 $('qBuy').onclick=()=>{qSide='buy';qInfo()};$('qSell').onclick=()=>{qSide='sell';qInfo()};$('qPx').oninput=$('qN').oninput=$('qD').oninput=qInfo;
 $('qOk').onclick=placePend;$('qX').onclick=()=>{zoneCtx=null;$('pend').classList.remove('on')};$('pend').onclick=e=>{if(e.target===$('pend'))$('pend').classList.remove('on')};
@@ -568,22 +575,22 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=pars
   if(r.bars.length<10){$('msg').textContent='File tidak terbaca sebagai candle MT5 ('+r.bars.length+' baris valid). Cek format di bawah.';return}
   loadBars(r.bars,r.digits,'Memakai <b>'+esc(f.name)+'</b>: '+r.bars.length+' candle, '+esc(tFull(r.bars[0].t))+' s/d '+esc(tFull(r.bars[r.bars.length-1].t))+'. Atur jam mulai, lalu tekan Mulai ulang replay.')};
 // touch: pan, pinch, crosshair, rectangle
-const pts=new Map();let g0=null;
-fig.addEventListener('pointerdown',e=>{if(e.target.closest('.rp'))return;try{fig.setPointerCapture(e.pointerId)}catch(_){}if(e.isPrimary)pts.clear();pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+const pts=new Map();let g0=null,tap0=null;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('.rp'))return;try{fig.setPointerCapture(e.pointerId)}catch(_){}if(e.isPrimary){pts.clear();tap0={x:e.offsetX,y:e.offsetY,t:Date.now(),m:false}}else if(tap0)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(pts.size===2){const[a,b]=[...pts.values()];g0={pinch:Math.abs(a.x-b.x)||1,cw};return}
   if(mode==='p'&&G.iv){mode='';$('bNew').classList.remove('on');g0=null;pts.clear();zoneCtx=null;openPend(G.iv(e.offsetY));return}
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();g0=null;return}
   if(mode==='r'&&G.iv){const r={i1:Math.round(G.ix(e.offsetX)),p1:G.iv(e.offsetY)};r.i2=r.i1;r.p2=r.p1;rects.push(r);drawing=r;g0={rect:r};return}
   if(G.cW&&e.offsetX>G.cW){g0={vy:e.offsetY,vs:vScale};return}
   g0={x:e.offsetX,e:endIdx}});
-fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&Math.hypot(e.offsetX-tap0.x,e.offsetY-tap0.y)>7)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(pts.size===2&&g0&&g0.pinch){const[a,b]=[...pts.values()];cw=Math.min(48,Math.max(1.2,g0.cw*Math.abs(a.x-b.x)/g0.pinch));draw();return}
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();return}
   if(!g0)return;
   if(g0.vy!=null){vScale=Math.min(8,Math.max(.15,g0.vs*Math.exp((e.offsetY-g0.vy)/150)));draw();return}
   if(g0.rect){g0.rect.i2=Math.round(G.ix(e.offsetX));g0.rect.p2=G.iv(e.offsetY);draw();return}
   const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;endIdx=g0.e-d;if(endIdx>=ci+2)follow=true;draw()}});
-const up=e=>{pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
+const up=e=>{if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
 fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
 fig.addEventListener('dblclick',e=>{if(G.cW&&e.offsetX>G.cW)vScale=1;else follow=true;draw()});
 let lastTap=0;fig.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=Date.now();if(n-lastTap<300){if(G.cW&&e.offsetX>G.cW)vScale=1;else follow=true;draw()}lastTap=n});
@@ -597,7 +604,7 @@ const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
 const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
 const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
 const syLight=()=>({cp:+cprog.toFixed(4),ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
-const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from,zoneNo]);
+const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from,zoneNo,zoneUsed]);
 let syBase0='',syShowT=0;
 function syShow(){syShowT=0;const e=$('syMsg');if(e)e.textContent=syBase0+(SYNC.conn?'  [kirim '+SYNC.tx+' · terima '+SYNC.rx+(SYNC.err?' · galat: '+SYNC.err:'')+']':'')}
 function syStatus(t){syBase0=t;syShow()}
@@ -618,7 +625,7 @@ function syApply(m){
   try{
     if(m.B)syUnpackBars(m.B);
     if(m.T)syApplySet(m.T);
-    if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8];zoneNo=h[9]||0}
+    if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8];zoneNo=h[9]||0;zoneUsed=h[10]||[]}
     if(m.P)path=m.P;if(m.TT)tt=m.TT;
     if(m.S){snaps.length=Math.min(m.S.cut,snaps.length);for(const z of m.S.add)snaps.push(z)}
     if(m.L){const L=m.L;ci=L.ci;tk=L.tk;cprog=L.cp||0;spdI=L.sp;cw=L.cw;follow=!!L.fo;if(!follow)endIdx=L.ei;vScale=L.vs;lastDir=L.ld;$('bSpd').textContent=SPEEDS[spdI][0];
