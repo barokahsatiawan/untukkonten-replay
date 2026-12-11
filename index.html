@@ -33,7 +33,7 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 <body>
 <style>
 .app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-.bar{height:47px;display:flex;align-items:center;padding:0 5px 0 12px;gap:4px;flex:none;background:#000;box-shadow:none;border:0}
+.bar{height:47px;display:flex;align-items:center;padding:0 5px 0 12px;gap:4px;flex:none;background:#000;box-shadow:none;border:0;border-bottom:1px solid #2C2C2E}
 .bar .ttl{font:700 16.9px "Roboto Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;min-width:56px;padding-left:1px;-webkit-text-stroke:0;-webkit-font-smoothing:antialiased;color:#fff;height:auto;display:block}
 .bar .mid{flex:1;display:flex;justify-content:flex-start;gap:1.7px;padding-left:86.2px}.bar .rt{display:flex;gap:1px}
 .ic{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:#e5e5ea}
@@ -442,7 +442,7 @@ function draw(){ohlc();
   const SCH={wb:{up:'#2F5BFF',dn:'#FFFFFF',line:'#F0412F',tag:'#F0412F'},bm:{up:'#2f93dd',dn:'#b8285a',line:'#d1d1d6',tag:'#5f6368'},tr:{up:'#4fb69b',dn:'#e5675e',line:'#c7c7cc',tag:'#5fc2a6'}},SC=SCH[$('scheme').value]||SCH.wb;
   const SFF="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",F='400 13px '+SFF,FA=F,FP='500 12px '+SFF;const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
   // frame
-  ctx.strokeStyle='#48484A';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cW+.5,0);ctx.lineTo(cW+.5,H);ctx.moveTo(0,cH+.5);ctx.lineTo(cW,cH+.5);ctx.stroke();
+  ctx.strokeStyle='#48484A';ctx.lineWidth=1;ctx.strokeRect(.5,.5,cW,cH);ctx.beginPath();ctx.moveTo(cW+.5,0);ctx.lineTo(cW+.5,H);ctx.moveTo(0,H-.5);ctx.lineTo(W,H-.5);ctx.stroke();
   // price scale: 17 evenly spaced labels like MT5
   ctx.font=FA;LS('0px');ctx.fillStyle='#FFFFFF';ctx.strokeStyle='#48484A';ctx.textBaseline='middle';const rows=Math.max(6,Math.floor(cH/40));
   for(let k=1;k<rows;k++){const yy=Math.round(k*cH/rows)+.5;tx(fp(iv(yy)),cW+8,yy)}
