@@ -470,7 +470,7 @@ function draw(){if(!fontOK)return;ohlc();
   ctx.font=F;LS('.5px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
   for(const p of positions){const yy=Math.round(y(p.open))+.5,c=p.side==='buy'?'#3b82f6':'#ea4d3c',v=pl(p);
-    ctx.setLineDash([4,4]);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.setLineDash([]);
+    const yl=Math.round(y(p.open)*dpr)/dpr;ctx.lineWidth=2/dpr;ctx.setLineDash([4,4]);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(cW,yl);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
     const pre=p.side.toUpperCase()+' '+(+p.lot.toFixed(2))+', ',ty=LY(yy);ctx.fillStyle=c;tx(pre,4,ty);
     ctx.fillStyle=v<0?'#ea4d3c':'#3b82f6';tx((v>0?'+':'')+money(v)+' USD',4+ctx.measureText(pre).width,ty);tags.push([yy,c,p.open])}
   ctx.setLineDash([2,4]);
