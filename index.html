@@ -500,7 +500,6 @@ function draw(){if(!fontOK)return;ohlc();
     ctx.fillRect(xx,Math.round(y(b.h)),1,Math.max(1,Math.round(y(b.l)-y(b.h))));
     const t=Math.round(y(Math.max(b.o,b.c))),h=Math.max(1,Math.round(Math.abs(y(b.o)-y(b.c))));
     ctx.fillRect(xx-Math.floor(bw/2),t,bw,h)}
-  {const lx=Math.round(x(ci))+.5;if(lx>0&&lx<cW){ctx.save();ctx.strokeStyle='#3b82f6';ctx.lineWidth=1;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx,cH-7);ctx.stroke();ctx.restore()}}
   // TP / SL lines
   ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
   for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#8e8e93';tx(k,4,yy-1)}
