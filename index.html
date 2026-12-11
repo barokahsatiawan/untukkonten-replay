@@ -274,7 +274,7 @@ function demoData(){
 }
 function detectTF(){const d=[];for(let i=1;i<Math.min(bars.length,300);i++)d.push(bars[i].t-bars[i-1].t);d.sort((a,b)=>a-b);tfMs=d[d.length>>1]||60000;const m=tfMs/60000;return m<60?'M'+m:m<1440?'H'+m/60:m===1440?'D1':m===10080?'W1':'MN'}
 function loadBars(b,d,label,startT){
-  bars=b;digits=d;const tf=detectTF();$('ttl').textContent=tf;$('lTf').textContent=tf;
+  bars=b;digits=Math.max(d,3);const tf=detectTF();$('ttl').textContent=tf;$('lTf').textContent=tf;
   $('start').min=toInp(b[0].t);$('start').max=toInp(b[b.length-1].t);
   $('start').value=toInp(startT??b[Math.min(100,b.length-1)].t);$('msg').innerHTML=label;rects=[];restart();
 }
@@ -431,7 +431,7 @@ function draw(){ohlc();
   const dpr=devicePixelRatio||1,W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const AX=72,BT=18,cW=W-AX,cH=H-BT,n=Math.max(5,Math.floor(cW/cw));
+  const AX=80,BT=18,cW=W-AX,cH=H-BT,n=Math.max(5,Math.floor(cW/cw));
   if(follow)endIdx=ci+Math.max(3,Math.round(n*.14));
   endIdx=Math.min(Math.max(endIdx,from+5),ci+n-3);
   const s=Math.max(from,endIdx-n+1),vis=[];for(let i=s;i<=Math.min(ci,endIdx);i++)vis.push([i,i===ci?live:bars[i]]);
