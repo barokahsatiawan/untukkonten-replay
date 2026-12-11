@@ -132,7 +132,7 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
    <button id="bStep" aria-label="Maju 1 candle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button>
    <button id="bSpd" aria-label="Kecepatan" class="spd">4x</button>
   </div>
-<div class="zb" id="zb"><button class="btn" id="zcAll">Close all</button></div>
+<div class="zb" id="zb"><button class="btn" id="zc1">Close all zona 1</button><button class="btn" id="zc2">Close all zona 2</button><button class="btn" id="zc3">Close all zona 3</button></div>
 <div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:#000"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
  <p id="msg">Sekarang memakai <b>data contoh acak</b>, bukan harga asli. Unggah CSV dari MT5 PC untuk data sungguhan.</p>
@@ -416,7 +416,7 @@ function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?b
 /* ---------- panels ---------- */
 let view='chart';
 function pxHTML(v){const s=fp(v);if(digits===3||digits===5)return s.slice(0,-3)+'<big>'+s.slice(-3,-1)+'</big><sup>'+s.slice(-1)+'</sup>';const c=digits>=2?2:1;return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
-function zbUpdate(){const b=$('zcAll'),a=positions.length;b.disabled=!a;b.textContent='Close all'+(a?' ('+a+')':'')}
+function zbUpdate(){for(let no=1;no<=3;no++){const b=$('zc'+no),a=positions.filter(p=>p.zn===no).length;b.disabled=!a;b.textContent='Close all zona '+no+(a?' ('+a+')':'')}}
 function render(){
   if(!live)return;zbUpdate();
   if(view==='chart'||view==='settings'){draw();$('pS').innerHTML=pxHTML(bid());$('pB').innerHTML=pxHTML(ask());
@@ -428,7 +428,7 @@ function zoneHTML(){
   for(const p of positions)if(p.zn){const z=zs.get(p.zn)||{side:p.side,n:0,v:0,w:0};z.n++;z.v+=pl(p);zs.set(p.zn,z)}
   for(const o of pend)if(o.zn&&o.hidden){const z=zs.get(o.zn)||{side:o.type[0]==='b'?'buy':'sell',n:0,v:0,w:0};z.w++;zs.set(o.zn,z)}
   if(!zs.size)return '';
-  return '<div class="sec">Zona</div><div class="ord"><button data-zt="all">Close all</button></div>'+[...zs].sort((a,b)=>a[0]-b[0]).map(([no,z])=>`<div class="ord"><span class="n" style="font-weight:600">Zona ${no}, <span class="${z.side==='buy'?'bl':'rd'}">${z.side}</span></span><span class="p" style="font-size:13px;color:var(--mut)">${z.n} posisi · ${money(z.v)} USD${z.w?' · '+z.w+' entry menunggu':''}</span></div>`).join('');
+  return '<div class="sec">Zona</div>'+[...zs].sort((a,b)=>a[0]-b[0]).map(([no,z])=>`<div class="ord"><span class="n" style="font-weight:600">Zona ${no}, <span class="${z.side==='buy'?'bl':'rd'}">${z.side}</span></span><button data-zt="${no}"${z.n?'':' disabled'}>Close all zona ${no}</button><span class="p" style="font-size:13px;color:var(--mut)">${z.n} posisi · ${money(z.v)} USD${z.w?' · '+z.w+' entry menunggu':''}</span></div>`).join('');
 }
 function delZoneAt(px,py){
   for(let k=rects.length-1;k>=0;k--){const r=rects[k],x1=G.x(r.i1)-cw/2,x2=G.x(r.i2)+cw/2,y1=G.y(r.p1),y2=G.y(r.p2);
@@ -437,8 +437,8 @@ function delZoneAt(px,py){
       toast('Zona dihapus'+(n?' ('+n+' entry menunggu dibatalkan)':''));render();return}}}
 function closeAll(){const n=positions.length;if(!n)return;let v=0;for(const p of positions.slice()){v+=pl(p);close(p.id,'')}toast('Close all: '+n+' posisi ditutup '+sg(v)+' USD');render()}
 function closeZone(no){
-  const zp=positions.filter(p=>p.zn===no).sort((x,y)=>x.id-y.id);if(!zp.length)return;
-  const p=zp[0],v=pl(p);close(p.id,'');toast('Zona '+no+': 1 posisi ditutup '+sg(v)+' USD'+(zp.length>1?' (sisa '+(zp.length-1)+')':''));render();
+  const zp=positions.filter(p=>p.zn===no);if(!zp.length)return;let v=0;for(const p of zp){v+=pl(p);close(p.id,'')}
+  toast('Zona '+no+': '+zp.length+' posisi ditutup '+sg(v)+' USD');render();
 }
 function applyLayerTP(){
   for(let no=1;no<=3;no++)for(const side of['buy','sell']){
@@ -447,7 +447,7 @@ function applyLayerTP(){
     positions.forEach(set);pend.forEach(set);zoneLog.forEach(set)}
   render();
 }
-$('zcAll').onclick=()=>closeAll();
+for(let no=1;no<=3;no++)$('zc'+no).onclick=()=>closeZone(no);
 for(const side of['B','S'])for(let no=1;no<=3;no++)$('tp'+side+no).addEventListener('change',()=>{if(live)applyLayerTP()});
 function acct(){const fl=positions.reduce((s,p)=>s+pl(p),0),eq=balance+fl,mg=positions.reduce((s,p)=>s+p.open*p.lot*cs()/(num('lev')||500),0);return {fl,eq,mg}}
 function tradeView(){
@@ -549,7 +549,7 @@ $('bF').onclick=()=>toast('Indikator belum tersedia');
 $('sell').onclick=()=>order('sell');$('buy').onclick=()=>order('buy');
 const lotStep=d=>{$('lot').value=String(Math.max(.01,Math.round(((num('lot')||0)+d*(num('lstep')||.01))*100)/100))};
 $('lotP').onclick=()=>lotStep(1);$('lotM').onclick=()=>lotStep(-1);
-$('trade').onclick=e=>{{const zt=e.target.closest('[data-zt]');if(zt){closeAll();return}}if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
+$('trade').onclick=e=>{{const zt=e.target.closest('[data-zt]');if(zt){closeZone(+zt.dataset.zt);return}}if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
 $('bNew').onclick=()=>{const on=mode!=='p';mode=on?'p':'';for(const k of ['bX','bO'])$(k).classList.remove('on');$('bNew').classList.toggle('on',on);if(on)toast('Ketuk harga di chart untuk pending order');draw()};
 $('qBuy').onclick=()=>{qSide='buy';qInfo()};$('qSell').onclick=()=>{qSide='sell';qInfo()};$('qPx').oninput=$('qN').oninput=$('qD').oninput=qInfo;
 $('qOk').onclick=placePend;$('qX').onclick=()=>{zoneCtx=null;$('pend').classList.remove('on')};$('pend').onclick=e=>{if(e.target===$('pend'))$('pend').classList.remove('on')};
