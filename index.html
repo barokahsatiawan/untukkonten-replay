@@ -386,10 +386,10 @@ function armZones(){
 }
 function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const r=[];for(let i=0;i<n;i++)r.push(+(lo+Math.random()*(hi-lo)).toFixed(digits));r.sort((x,y)=>side==='sell'?x-y:y-x);return r}
 function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
-  const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(30,n));
+  const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(100,n));
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
   for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,zn:no,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
-  render()}
+  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+' dipasang')}
 function zoneDrawn(lo,hi){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
   if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no);return}
@@ -398,7 +398,7 @@ function openPend(px,side){if(!live)return;if(side)qSide=side;if(side&&!zoneCtx)
   $('qZ').parentElement.style.display=zoneCtx?'grid':'none';$('qZ').value=zoneCtx?'zone':'fix';if(zoneCtx)$('qN').value=parseInt($('azN').value)||4;else $('qN').value=1;
 $('qPx').value=fp(px??bid());$('qLot').value=$('lot').value;$('qSL').value='';$('qTP').value='';qInfo();$('pend').classList.add('on')}
 function placePend(){const px=num('qPx'),lot=Math.round((num('qLot')||0)*100)/100;if(!(px>0)||lot<=0)return;
-  const k=kind(qSide,px),n=Math.min(30,Math.max(1,parseInt($('qN').value)||1)),d=num('qD')||0,dir=(k==='buy limit'||k==='sell stop')?-1:1,sl=num('qSL'),tp=num('qTP');
+  const k=kind(qSide,px),n=Math.min(100,Math.max(1,parseInt($('qN').value)||1)),d=num('qD')||0,dir=(k==='buy limit'||k==='sell stop')?-1:1,sl=num('qSL'),tp=num('qTP');
   if(zoneCtx&&$('qZ').value==='zone'){zoneEntry(qSide,zoneCtx.lo,zoneCtx.hi,lot,n,0,0,zoneCtx.no);if(sl>0||tp>0)for(const o of pend.slice(-n)){if(sl>0)o.sl=sl;if(tp>0)o.tp=tp}$('pend').classList.remove('on');zoneCtx=null;return}
   for(let i=0;i<n;i++)pend.push({id:seq++,type:k,price:+(px+dir*d*i).toFixed(digits),lot,sl:sl>0?sl:null,tp:tp>0?tp:null});
   $('pend').classList.remove('on');toast(n+' pending '+k+' dipasang');render()}
