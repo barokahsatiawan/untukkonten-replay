@@ -165,6 +165,11 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
   <label>TP tiap entry (jarak harga, 0 = tanpa)<input id="azTP" inputmode="decimal" value="0"></label>
   <label>SL di luar zona (jarak, 0 = tanpa)<input id="azSL" inputmode="decimal" value="0"></label>
  </div>
+ <div class="sec">TP keseluruhan per kotak abu (harga, 0 = tanpa)</div>
+ <div class="g2"><label>TP BUY kotak abu 1<input id="tpB1" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 1<input id="tpS1" inputmode="decimal" value="0"></label></div>
+ <div class="g2"><label>TP BUY kotak abu 2<input id="tpB2" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 2<input id="tpS2" inputmode="decimal" value="0"></label></div>
+ <div class="g2"><label>TP BUY kotak abu 3<input id="tpB3" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 3<input id="tpS3" inputmode="decimal" value="0"></label></div>
+ <p class="hint">Kotak dihitung berurutan sejak kotak pertama digambar (hapus kotak atau mulai ulang = hitung dari 1 lagi). Satu harga TP berlaku untuk semua entry di kotak itu. BUY harus di atas kotak, SELL di bawah kotak.</p>
  <div class="g2">
   <label>Suara saat entry<select id="snd" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Tuk 1</option><option value="1">Tuk 2</option><option value="2">Tuk 3</option><option value="3">Tuk 4</option><option value="-1">Mati</option></select></label>
   <label>Volume suara<input id="vol" type="range" min="0" max="200" value="100" style="padding:0;border:0;background:none;accent-color:#3b82f6"></label>
@@ -240,7 +245,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let bars=[],from=0,ci=0,tk=0,live=null,path=[],digits=2,tfMs=300000,lastDir=1;
-let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2;let remoteDriving=false;
+let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2;let remoteDriving=false,zoneNo=0;
 let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],seq=1,rects=[],mode='',xh=null,sheetId=0;
 const SPEEDS=[['1x',1],['2x',2],['4x',4],['8x',8],['16x',16],['32x',32],['64x',64],['128x',128],['256x',256]];
 
@@ -313,7 +318,7 @@ function back(){pause();if(!snaps.length)return;
   const z=snaps[snaps.length-1];ci=z.ci;balance=z.balance;seq=z.seq;positions=cl(z.positions);pend=cl(z.pend).filter(o=>!o.hidden);history=cl(z.history);{const got=new Set([...positions,...history].map(p=>p.zsrc).filter(Boolean));for(const o of zoneLog)if(!got.has(o.id))pend.push({...o})}
   startCandle();follow=true;toast('Mundur ke '+tAx(live.t));render()}
 function restart(){
-  pause();positions=[];history=[];pend=[];zoneLog=[];snaps=[];seq=1;bal0=balance=num('bal0')||1000;
+  pause();positions=[];history=[];pend=[];zoneLog=[];zoneNo=0;snaps=[];seq=1;bal0=balance=num('bal0')||1000;
   $('lSym').textContent=$('symI').value||'SYMBOL';$('lDesc').textContent=$('descI').value;
   const st=fromInp($('start').value);ci=bars.findIndex(b=>b.t>=st);if(ci<0)ci=bars.length-1;
   from=Math.max(0,ci-Math.max(0,parseInt($('pre').value)||0));openCandle();follow=true;render();
@@ -377,20 +382,21 @@ function armZones(){
     try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2))}catch(err){toast('Zona gagal: '+err.message)}}
 }
 function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const a=side==='sell'?lo:hi,b=side==='sell'?hi:lo;return Array.from({length:n},(_,i)=>+(n===1?a:a+(b-a)*i/(n-1)).toFixed(digits))}
-function zoneEntry(side,lo,hi,lot,n,tpD,slD){
+function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(30,n));
-  for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,tp:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
+  let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
+  for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
   render()}
 function zoneDrawn(lo,hi){
-  const side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
-  if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0);return}
-  zoneCtx={lo,hi};openPend(side==='sell'?lo:hi,side)}
+  const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
+  if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no);return}
+  zoneCtx={lo,hi,no};openPend(side==='sell'?lo:hi,side)}
 function openPend(px,side){if(!live)return;if(side)qSide=side;if(side&&!zoneCtx)zoneCtx=null;
   $('qZ').parentElement.style.display=zoneCtx?'grid':'none';$('qZ').value=zoneCtx?'zone':'fix';if(zoneCtx)$('qN').value=parseInt($('azN').value)||4;else $('qN').value=1;
 $('qPx').value=fp(px??bid());$('qLot').value=$('lot').value;$('qSL').value='';$('qTP').value='';qInfo();$('pend').classList.add('on')}
 function placePend(){const px=num('qPx'),lot=Math.round((num('qLot')||0)*100)/100;if(!(px>0)||lot<=0)return;
   const k=kind(qSide,px),n=Math.min(30,Math.max(1,parseInt($('qN').value)||1)),d=num('qD')||0,dir=(k==='buy limit'||k==='sell stop')?-1:1,sl=num('qSL'),tp=num('qTP');
-  if(zoneCtx&&$('qZ').value==='zone'){zoneEntry(qSide,zoneCtx.lo,zoneCtx.hi,lot,n,0,0);if(sl>0||tp>0)for(const o of pend.slice(-n)){if(sl>0)o.sl=sl;if(tp>0)o.tp=tp}$('pend').classList.remove('on');zoneCtx=null;return}
+  if(zoneCtx&&$('qZ').value==='zone'){zoneEntry(qSide,zoneCtx.lo,zoneCtx.hi,lot,n,0,0,zoneCtx.no);if(sl>0||tp>0)for(const o of pend.slice(-n)){if(sl>0)o.sl=sl;if(tp>0)o.tp=tp}$('pend').classList.remove('on');zoneCtx=null;return}
   for(let i=0;i<n;i++)pend.push({id:seq++,type:k,price:+(px+dir*d*i).toFixed(digits),lot,sl:sl>0?sl:null,tp:tp>0?tp:null});
   $('pend').classList.remove('on');toast(n+' pending '+k+' dipasang');render()}
 function close(id,why){
@@ -462,7 +468,9 @@ function draw(){if(!fontOK)return;ohlc();
   ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillRect(cW+1,cH-22,AX-1,22);ctx.fillStyle='#e0e0e0';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cW+AX/2-6+k*6,cH-11,1.7,0,7);ctx.fill()}ctx.font=F;
   // rectangles (drawn objects)
   ctx.save();ctx.beginPath();ctx.rect(0,0,cW,cH);ctx.clip();
-  for(const r of rects){const x1=x(r.i1)-cw/2,x2=x(r.i2)+cw/2,y1=y(r.p1),y2=y(r.p2);ctx.fillStyle='rgba(216,216,220,.92)';ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1))}
+  for(const r of rects){const x1=x(r.i1)-cw/2,x2=x(r.i2)+cw/2,y1=y(r.p1),y2=y(r.p2);ctx.fillStyle='rgba(216,216,220,.92)';ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+    {const lo=Math.min(r.p1,r.p2),hi=Math.max(r.p1,r.p2),nn=Math.min(30,Math.max(1,parseInt($('azN').value)||4)),xa=Math.min(x1,x2),xb=Math.max(x1,x2);ctx.strokeStyle='#5f5f64';ctx.lineWidth=1;ctx.setLineDash([]);
+     for(let k=0;k<(nn<2?1:nn);k++){const pv=nn<2?(lo>bid()?lo:hi):lo+(hi-lo)*k/(nn-1),yy=Math.round(y(pv))+.5;ctx.beginPath();ctx.moveTo(xa,yy);ctx.lineTo(xb,yy);ctx.stroke()}}}
   // candles
   const bw=Math.max(1,Math.round(cw*.62));
   for(const[i,b]of vis){const xx=Math.round(x(i)),col=b.c>=b.o?SC.up:SC.dn;ctx.fillStyle=col;
@@ -510,7 +518,7 @@ $('bF').onclick=()=>toast('Indikator belum tersedia');
 $('sell').onclick=()=>order('sell');$('buy').onclick=()=>order('buy');
 const lotStep=d=>{$('lot').value=String(Math.max(.01,Math.round(((num('lot')||0)+d*(num('lstep')||.01))*100)/100))};
 $('lotP').onclick=()=>lotStep(1);$('lotM').onclick=()=>lotStep(-1);
-$('trade').onclick=e=>{if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
+$('trade').onclick=e=>{if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
 $('bNew').onclick=()=>{const on=mode!=='p';mode=on?'p':'';for(const k of ['bX','bO'])$(k).classList.remove('on');$('bNew').classList.toggle('on',on);if(on)toast('Ketuk harga di chart untuk pending order');draw()};
 $('qBuy').onclick=()=>{qSide='buy';qInfo()};$('qSell').onclick=()=>{qSide='sell';qInfo()};$('qPx').oninput=$('qN').oninput=$('qD').oninput=qInfo;
 $('qOk').onclick=placePend;$('qX').onclick=()=>{zoneCtx=null;$('pend').classList.remove('on')};$('pend').onclick=e=>{if(e.target===$('pend'))$('pend').classList.remove('on')};
@@ -530,7 +538,7 @@ $('sndTest').onclick=tuk;
 $('snd').onchange=()=>{try{localStorage.setItem('mt5sim_snd',$('snd').value)}catch(e){}tuk()};$('vol').oninput=()=>{setVol();try{localStorage.setItem('mt5sim_vol',$('vol').value)}catch(e){}};
 try{const a=localStorage.getItem('mt5sim_snd'),v=localStorage.getItem('mt5sim_vol');if(a!==null)$('snd').value=a;if(v!==null)$('vol').value=v}catch(e){}
 $('apply').onclick=()=>{restart();$('tabs').children[1].click()};
-$('clrObj').onclick=()=>{rects=[];pend=pend.filter(q=>!q.hidden);toast('Kotak dan entry zona dihapus')};
+$('clrObj').onclick=()=>{rects=[];zoneNo=0;pend=pend.filter(q=>!q.hidden);toast('Kotak dan entry zona dihapus')};
 $('demo').onclick=()=>{loadBars(demoData(),2,'Sekarang memakai <b>data contoh acak</b> (lonjakan buatan pukul 15:30), bukan harga asli.',Date.UTC(2025,10,13,15,0));$('tabs').children[1].click()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=parseCSV(await f.text());e.target.value='';
   if(r.bars.length<10){$('msg').textContent='File tidak terbaca sebagai candle MT5 ('+r.bars.length+' baris valid). Cek format di bawah.';return}
@@ -565,7 +573,7 @@ const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
 const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
 const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
 const syLight=()=>({ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
-const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from]);
+const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from,zoneNo]);
 let syBase0='',syShowT=0;
 function syShow(){syShowT=0;const e=$('syMsg');if(e)e.textContent=syBase0+(SYNC.conn?'  [kirim '+SYNC.tx+' · terima '+SYNC.rx+(SYNC.err?' · galat: '+SYNC.err:'')+']':'')}
 function syStatus(t){syBase0=t;syShow()}
@@ -586,7 +594,7 @@ function syApply(m){
   try{
     if(m.B)syUnpackBars(m.B);
     if(m.T)syApplySet(m.T);
-    if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8]}
+    if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8];zoneNo=h[9]||0}
     if(m.P)path=m.P;
     if(m.S){snaps.length=Math.min(m.S.cut,snaps.length);for(const z of m.S.add)snaps.push(z)}
     if(m.L){const L=m.L;ci=L.ci;tk=L.tk;spdI=L.sp;cw=L.cw;follow=!!L.fo;if(!follow)endIdx=L.ei;vScale=L.vs;lastDir=L.ld;$('bSpd').textContent=SPEEDS[spdI][0];
