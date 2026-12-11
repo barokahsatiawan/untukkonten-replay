@@ -33,11 +33,11 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 <body>
 <style>
 .app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-.bar{height:52px;display:flex;align-items:center;padding:0 8px;gap:0;flex:none;border-bottom:1px solid #2C2C2E}
-.bar .ttl{font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;height:44px;padding:0 8px;color:#fff;display:flex;align-items:center}
-.bar .mid{flex:1;display:flex;justify-content:center;gap:12px;padding:0}.bar .rt{display:flex;gap:0}
-.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:9999px;color:#fff}
-.ic img{width:24px;height:24px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}.ic.on{background:rgba(255,255,255,.15);color:#fff}
+.bar{height:47px;display:flex;align-items:center;padding:0 5px 0 12px;gap:4px;flex:none;background:#000;box-shadow:none;border:0}
+.bar .ttl{font:700 16.9px "Roboto Condensed","Arial Narrow",sans-serif;min-width:56px;padding-left:1px;-webkit-text-stroke:.25px #fff;color:#fff;height:auto;display:block}
+.bar .mid{flex:1;display:flex;justify-content:flex-start;gap:1.7px;padding-left:86.2px}.bar .rt{display:flex;gap:1px}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:#e5e5ea}
+.ic img{width:23px;height:23px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}#bF img{width:19px;height:19px}#bO img{width:21.5px;height:21.5px}#bNew img{width:24.5px;height:24.5px}.ic.on{background:#1f2a3d;color:var(--blue)}
 .ic.pl{color:var(--blue)}
 .spdb{font-size:13px;font-weight:600;color:var(--blue);min-width:40px;height:40px}
 .view{flex:1;display:none;flex-direction:column;min-height:0}.view.on{display:flex}
@@ -183,6 +183,18 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 .sheet .in{background:#1c1c1e;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .sheet h3{margin:0;font-size:17px}
 </style>
+<style>
+/* sheet order gaya MT5: baris daftar, label kiri, nilai kanan */
+.sheet{background:#000a}
+.sheet .in{background:#000;border-top:1px solid #2c2c2e;padding:6px 16px calc(14px + env(safe-area-inset-bottom));gap:0}
+.sheet h3{text-align:center;font:600 17px/44px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;margin:0}
+.sheet .hint,#qInfo{text-align:center;font-size:13px!important;color:#8e8e93!important;padding:0 0 8px}
+.sheet .g2{display:grid;grid-template-columns:1fr;gap:0}
+.sheet label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;height:48px;border-top:1px solid #2c2c2e;font-size:16px!important;color:#fff!important}
+.sheet label input,.sheet label select{width:48%!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;text-align:right;text-align-last:right;font-size:16px!important;color:#8e8e93!important;-webkit-appearance:none;appearance:none}
+.sheet .btn{height:46px;min-height:46px;margin-top:10px;border-radius:12px;font-size:16px;font-weight:600}
+.seg{gap:10px;padding:6px 0 10px}.seg button{min-height:44px;border-radius:12px}
+</style>
 <div class="sheet" id="sheet"><div class="in">
  <h3 id="shT">–</h3><div class="hint" id="shP" style="color:var(--mut);font-size:14px"></div>
  <div class="g2"><label style="display:grid;gap:5px;font-size:13px;color:var(--mut)">Stop Loss (harga)<input id="shSL" inputmode="decimal"></label><label style="display:grid;gap:5px;font-size:13px;color:var(--mut)">Take Profit (harga)<input id="shTP" inputmode="decimal"></label></div>
@@ -200,9 +212,9 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <div class="seg"><button id="qBuy">Buy</button><button id="qSell" class="on">Sell</button></div>
  <div id="qInfo" style="font-size:14px;color:#c7c7cc"></div>
  <div class="g2"><label>Harga entry<input id="qPx" inputmode="decimal"></label><label>Lot<input id="qLot" inputmode="decimal" value="0.20"></label></div>
- <div class="g2"><label>Stop Loss (harga, opsional)<input id="qSL" inputmode="decimal"></label><label>Take Profit (harga, opsional)<input id="qTP" inputmode="decimal"></label></div>
+ <div class="g2"><label>Stop Loss<input id="qSL" inputmode="decimal"></label><label>Take Profit<input id="qTP" inputmode="decimal"></label></div>
  <div class="g2"><label>Sebaran entry<select id="qZ" style="background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="zone">Rata di dalam zona</option><option value="fix">Jarak tetap (kolom kanan)</option></select></label><span></span></div>
- <div class="g2"><label>Jumlah entry (bertingkat)<input id="qN" inputmode="numeric" value="1"></label><label>Jarak antar entry (harga)<input id="qD" inputmode="decimal" value="2.00"></label></div>
+ <div class="g2"><label>Jumlah entry<input id="qN" inputmode="numeric" value="1"></label><label>Jarak antar entry<input id="qD" inputmode="decimal" value="2.00"></label></div>
  <button class="btn p" id="qOk">Pasang order</button>
  <button class="btn" id="qX">Batal</button>
 </div></div>
