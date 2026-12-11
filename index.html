@@ -307,14 +307,14 @@ function buildPath(b,n){
     const a=W[seg],z=W[seg+1],ka=Math.round(a[0]*n),kz=Math.max(ka+1,Math.round(z[0]*n));
     const f=Math.min(1,(k-ka)/(kz-ka)),bridge=(w[k]-w[ka])-f*(w[kz]-w[ka]);
     let v=a[1]+(z[1]-a[1])*f+bridge;
-    v=Math.min(b.h,Math.max(b.l,v));out[k-1]=Math.round(v*q)/q}
+    v+=(Math.random()-.5)*rg*.07;if(v>b.h)v=2*b.h-v;if(v<b.l)v=2*b.l-v;v=Math.min(b.h,Math.max(b.l,v));out[k-1]=Math.round(v*q)/q}
   // make sure the extremes are really visited and the last tick is the close
   const i1=Math.max(0,Math.min(n-2,Math.round(t1*n)-1)),i2=Math.max(i1+1,Math.min(n-2,Math.round(t2*n)-1));
   out[i1]=lowFirst?b.l:b.h;out[i2]=lowFirst?b.h:b.l;out[n-1]=b.c;return out;
 }
 function genTimes(n){const d=new Array(n);let s=0;for(let i=0;i<n;i++){let e=-Math.log(1-Math.random());if(Math.random()<.22)e*=.12;e=Math.min(e,4);d[i]=e;s+=e}
   const out=new Array(n);let c=0;for(let i=0;i<n;i++){c+=d[i];out[i]=c/s}out[n-1]=1;return out}
-function startCandle(){const b=bars[ci];path=buildPath(b,b.tv?Math.min(b.tv,6000):Math.min(6000,Math.max(num('tpc')||600,Math.round(tfMs/250))));tt=genTimes(path.length);tk=0;acc=0;cprog=0;live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o}}
+function startCandle(){const b=bars[ci];path=buildPath(b,Math.min(6000,Math.max(b.tv||0,num('tpc')||600,Math.round(tfMs/150))));tt=genTimes(path.length);tk=0;acc=0;cprog=0;live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o}}
 const cl=a=>a.map(o=>({...o}));
 function openCandle(){startCandle();snaps.push({ci,balance,seq,positions:cl(positions),pend:cl(pend),history:cl(history)})}
 function back(){pause();if(!snaps.length)return;
