@@ -560,16 +560,19 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
 /* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
-const SYNC={pe:0,peer:null,conn:null,role:'',code:'',ready:false,applying:false,sent:{},t:0,lastHeavy:0,mid:0,asm:{},tries:0,want:false};
+const SYNC={tx:0,rx:0,err:'',pe:0,peer:null,conn:null,role:'',code:'',ready:false,applying:false,sent:{},t:0,lastHeavy:0,mid:0,asm:{},tries:0,want:false};
 const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
 const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
 const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
 const syLight=()=>({ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
 const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from]);
-function syStatus(t){const e=$('syMsg');if(e)e.textContent=t}
-function sySend(obj){const c=SYNC.conn;if(!c||!c.open)return;const s=JSON.stringify(obj),N=12000;
-  if(s.length<=N){c.send(s);return}
-  const id=++SYNC.mid,n=Math.ceil(s.length/N);for(let i=0;i<n;i++)c.send(JSON.stringify({c:id,i,n,d:s.slice(i*N,(i+1)*N)}))}
+let syBase0='',syShowT=0;
+function syShow(){syShowT=0;const e=$('syMsg');if(e)e.textContent=syBase0+(SYNC.conn?'  [kirim '+SYNC.tx+' · terima '+SYNC.rx+(SYNC.err?' · galat: '+SYNC.err:'')+']':'')}
+function syStatus(t){syBase0=t;syShow()}
+const syTick=()=>{if(!syShowT)syShowT=setTimeout(syShow,400)};
+function sySend(obj){const c=SYNC.conn;if(!c||!c.open)return;const s=JSON.stringify(obj),N=3000;
+  try{if(s.length<=N){c.send(s);SYNC.tx++;syTick();return}
+  const id=++SYNC.mid,n=Math.ceil(s.length/N);for(let i=0;i<n;i++){c.send(JSON.stringify({c:id,i,n,d:s.slice(i*N,(i+1)*N)}));SYNC.tx++}syTick()}catch(e){SYNC.err=String(e.message||e).slice(0,60);syTick()}}
 function syPackBars(){const o={t:[],o:[],h:[],l:[],c:[],v:[],dg:digits,msg:$('msg').innerHTML};for(const b of bars){o.t.push(b.t);o.o.push(b.o);o.h.push(b.h);o.l.push(b.l);o.c.push(b.c);o.v.push(b.tv||0)}return o}
 function syUnpackBars(o){bars=o.t.map((t,i)=>({t,o:o.o[i],h:o.h[i],l:o.l[i],c:o.c[i],tv:o.v[i]}));digits=o.dg;
   const tf=detectTF();$('lTf').textContent=tf;if(view==='chart')$('ttl').textContent=tf;
@@ -619,6 +622,7 @@ const syTrig=()=>{if(SYNC.conn&&SYNC.ready&&!SYNC.applying)syFlushLater(33)};
 {const r0=render,d0=draw;render=function(){r0();syTrig()};draw=function(){d0();syTrig()}}
 for(const ev of ['input','change','click','pointerup','keyup'])document.addEventListener(ev,()=>setTimeout(syTrig,0),true);
 function syOnData(raw){
+  SYNC.rx++;syTick();
   let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
   if(m&&m.n&&m.c){const a=SYNC.asm[m.c]||(SYNC.asm[m.c]={p:[],k:0});a.p[m.i]=m.d;a.k++;if(a.k<m.n)return;delete SYNC.asm[m.c];try{m=JSON.parse(a.p.join(''))}catch(e){return}}
   if(m&&typeof m==='object')syApply(m);
@@ -630,7 +634,7 @@ function syAttach(c){
     if(SYNC.role==='host'){SYNC.sent={};SYNC.ready=true;syFlushLater(10)}});
   c.on('data',syOnData);
   c.on('close',()=>{if(SYNC.conn===c){SYNC.conn=null;SYNC.ready=false;syStatus('Terputus.'+(SYNC.want?' Mencoba menyambung lagi…':''));syRetry()}});
-  c.on('error',()=>{});
+  c.on('error',e=>{SYNC.err=String(e&&e.type||e).slice(0,40);syTick()});
 }
 function syRetry(){if(!SYNC.want||SYNC.retryT)return;SYNC.retryT=setTimeout(()=>{SYNC.retryT=0;if(SYNC.want&&!(SYNC.conn&&SYNC.conn.open)&&SYNC.tries++<20)syStart(SYNC.role,SYNC.code,true)},3500)}
 function syStop(keep){SYNC.want=!!keep&&SYNC.want;try{if(SYNC.conn)SYNC.conn.close()}catch(e){}try{if(SYNC.peer)SYNC.peer.destroy()}catch(e){}SYNC.conn=null;SYNC.peer=null;SYNC.ready=false}
