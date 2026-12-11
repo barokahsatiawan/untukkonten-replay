@@ -369,7 +369,7 @@ function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.p
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
 function checkPend(){for(const o of pend.slice()){const hit=o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
-  if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden)positions[positions.length-1].zsrc=o.id}}}
+  if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){positions[positions.length-1].zsrc=o.id;positions[positions.length-1].zn=o.zn}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
   const k=kind(qSide,px),n=Math.max(1,parseInt($('qN').value)||1),d=num('qD')||0;
@@ -385,7 +385,7 @@ function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const a=side==='sell'?lo:hi,b=
 function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(30,n));
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
-  for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
+  for(const p of ps){const o={id:seq++,type:kind(side,p),price:p,lot,sl,hidden:true,zn:no,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
   render()}
 function zoneDrawn(lo,hi){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
@@ -418,12 +418,33 @@ function render(){
     $('sell').classList.toggle('up',lastDir>0);$('buy').classList.toggle('up',lastDir>0)}
   else if(view==='trade')tradeView();else if(view==='history')histView();else if(view==='quotes')quoteView();
 }
+function zoneHTML(){
+  const zs=new Map();
+  for(const p of positions)if(p.zn){const z=zs.get(p.zn)||{side:p.side,n:0,v:0,w:0};z.n++;z.v+=pl(p);zs.set(p.zn,z)}
+  for(const o of pend)if(o.zn&&o.hidden){const z=zs.get(o.zn)||{side:o.type[0]==='b'?'buy':'sell',n:0,v:0,w:0};z.w++;zs.set(o.zn,z)}
+  if(!zs.size)return '';
+  return '<div class="sec">Zona</div>'+[...zs].sort((a,b)=>a[0]-b[0]).map(([no,z])=>`<div class="ord"><span class="n" style="font-weight:600">Zona ${no}, <span class="${z.side==='buy'?'bl':'rd'}">${z.side}</span></span><button data-zt="${no}">TP zona ${no}</button><span class="p" style="font-size:13px;color:var(--mut)">${z.n} posisi · ${money(z.v)} USD${z.w?' · '+z.w+' entry menunggu':''}</span></div>`).join('');
+}
+function closeZone(no){
+  const ids=positions.filter(p=>p.zn===no).map(p=>p.id);let sum=0;
+  for(const id of ids){const p=positions.find(q=>q.id===id);if(p)sum+=pl(p);close(id,'')}
+  pend=pend.filter(o=>o.zn!==no);zoneLog=zoneLog.filter(o=>o.zn!==no);
+  toast('Zona '+no+' TP: '+sg(sum)+' USD');render();
+}
+function applyLayerTP(){
+  for(let no=1;no<=3;no++)for(const side of['buy','sell']){
+    const v=num((side==='sell'?'tpS':'tpB')+no)||0,ok=x=>v>0?(side==='buy'?v>bid():v<ask()):true;if(!ok())continue;
+    const set=o=>{if(o.zn===no&&(o.side||(o.type[0]==='b'?'buy':'sell'))===side)o.tp=v>0?v:null};
+    positions.forEach(set);pend.forEach(set);zoneLog.forEach(set)}
+  render();
+}
+for(const side of['B','S'])for(let no=1;no<=3;no++)$('tp'+side+no).addEventListener('change',()=>{if(live)applyLayerTP()});
 function acct(){const fl=positions.reduce((s,p)=>s+pl(p),0),eq=balance+fl,mg=positions.reduce((s,p)=>s+p.open*p.lot*cs()/(num('lev')||500),0);return {fl,eq,mg}}
 function tradeView(){
   const a=acct();
   $('trade').innerHTML=`<div class="kv"><span>Balance:</span><b>${money(balance)}</b><span>Equity:</span><b>${money(a.eq)}</b><span>Margin:</span><b>${money(a.mg)}</b><span>Free margin:</span><b>${money(a.eq-a.mg)}</b>${a.mg?`<span>Margin Level (%):</span><b>${money(a.eq/a.mg*100)}</b>`:''}</div>
   <div class="sec">Positions · ${tFull(live.t)}</div>`+(positions.length?positions.map(p=>{const v=pl(p);return `<button class="it" data-p="${p.id}"><span class="n">${esc($('lSym').textContent)}, <em class="${p.side==='buy'?'bl':'rd'}">${p.side} ${p.lot.toFixed(2)}</em></span><span class="v ${v<0?'neg':'pos'}">${money(v)}</span><span class="p">${fp(p.open)} → ${fp(p.side==='buy'?bid():ask())}${p.sl!=null?' · S/L '+fp(p.sl):''}${p.tp!=null?' · T/P '+fp(p.tp):''}</span></button>`}).join(''):'<div class="empty">Tidak ada posisi. Buka dari panel SELL / BUY di Chart.</div>')+
-  '<div class="sec">Orders</div>'+(pend.some(o=>o.hidden)?`<div class="ord"><span class="n" style="font-weight:600">Zona aktif</span><button data-zc="1">Batalkan</button><span class="p" style="font-size:13px;color:var(--mut)">${pend.filter(o=>o.hidden).length} entry menunggu harga masuk zona</span></div>`:'')+(pend.some(o=>!o.hidden)?pend.filter(o=>!o.hidden).map(o=>`<div class="ord"><span class="n" style="font-weight:600">${esc($('lSym').textContent)}, <span class="${o.type[0]==='b'?'bl':'rd'}">${o.type} ${o.lot.toFixed(2)}</span></span><button data-o="${o.id}">Hapus</button><span class="p" style="font-size:13px;color:var(--mut)">at ${fp(o.price)}${o.sl!=null?' · S/L '+fp(o.sl):''}${o.tp!=null?' · T/P '+fp(o.tp):''}</span></div>`).join(''):'<div class="empty">Tidak ada pending order. Tekan ikon ⊞ di Chart lalu ketuk harga, atau gambar kotak zona.</div>');
+  zoneHTML()+'<div class="sec">Orders</div>'+(pend.some(o=>o.hidden)?`<div class="ord"><span class="n" style="font-weight:600">Zona aktif</span><button data-zc="1">Batalkan</button><span class="p" style="font-size:13px;color:var(--mut)">${pend.filter(o=>o.hidden).length} entry menunggu harga masuk zona</span></div>`:'')+(pend.some(o=>!o.hidden)?pend.filter(o=>!o.hidden).map(o=>`<div class="ord"><span class="n" style="font-weight:600">${esc($('lSym').textContent)}, <span class="${o.type[0]==='b'?'bl':'rd'}">${o.type} ${o.lot.toFixed(2)}</span></span><button data-o="${o.id}">Hapus</button><span class="p" style="font-size:13px;color:var(--mut)">at ${fp(o.price)}${o.sl!=null?' · S/L '+fp(o.sl):''}${o.tp!=null?' · T/P '+fp(o.tp):''}</span></div>`).join(''):'<div class="empty">Tidak ada pending order. Tekan ikon ⊞ di Chart lalu ketuk harga, atau gambar kotak zona.</div>');
 }
 function histView(){
   const prof=history.reduce((s,h)=>s+h.profit,0),w=history.filter(h=>h.profit>0).length;
@@ -518,7 +539,7 @@ $('bF').onclick=()=>toast('Indikator belum tersedia');
 $('sell').onclick=()=>order('sell');$('buy').onclick=()=>order('buy');
 const lotStep=d=>{$('lot').value=String(Math.max(.01,Math.round(((num('lot')||0)+d*(num('lstep')||.01))*100)/100))};
 $('lotP').onclick=()=>lotStep(1);$('lotM').onclick=()=>lotStep(-1);
-$('trade').onclick=e=>{if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
+$('trade').onclick=e=>{{const zt=e.target.closest('[data-zt]');if(zt){closeZone(+zt.dataset.zt);return}}if(e.target.closest('[data-zc]')){pend=pend.filter(q=>!q.hidden);zoneLog=[];zoneNo=0;render();return}const o=e.target.closest('[data-o]');if(o){pend=pend.filter(q=>q.id!==+o.dataset.o);render();return}const b=e.target.closest('[data-p]');if(b)openSheet(+b.dataset.p)};
 $('bNew').onclick=()=>{const on=mode!=='p';mode=on?'p':'';for(const k of ['bX','bO'])$(k).classList.remove('on');$('bNew').classList.toggle('on',on);if(on)toast('Ketuk harga di chart untuk pending order');draw()};
 $('qBuy').onclick=()=>{qSide='buy';qInfo()};$('qSell').onclick=()=>{qSide='sell';qInfo()};$('qPx').oninput=$('qN').oninput=$('qD').oninput=qInfo;
 $('qOk').onclick=placePend;$('qX').onclick=()=>{zoneCtx=null;$('pend').classList.remove('on')};$('pend').onclick=e=>{if(e.target===$('pend'))$('pend').classList.remove('on')};
