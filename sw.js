@@ -1,3 +1,3 @@
-const C='mt5r-21',F=['./','index.html','icon-180.png','icon-512.png','manifest.webmanifest','fonts/Roboto-Regular.ttf'];
+const C='mt5r-22',F=['./','index.html','icon-180.png','icon-512.png','manifest.webmanifest','fonts/Roboto-Regular.ttf'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
 self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k));return r}).catch(()=>caches.match(e.request))));

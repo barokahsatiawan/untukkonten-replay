@@ -447,7 +447,7 @@ function draw(){if(!fontOK)return;ohlc();
   // frame
   ctx.strokeStyle='#48484A';ctx.lineWidth=.7;ctx.strokeRect(.35,.35,cW,cH);ctx.lineWidth=1;
   // price scale: 17 evenly spaced labels like MT5
-  ctx.font=FA;LS('1.7px');ctx.fillStyle='#e0e0e0';ctx.textBaseline='middle';const rows=19;
+  ctx.font=FA;LS('.8px');ctx.fillStyle='#e0e0e0';ctx.textBaseline='middle';const rows=19;
   for(let k=1;k<rows;k++){const yy=Math.round(k*cH/rows)+.5;ctx.save();ctx.strokeStyle='#5a5a5e';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(cW+1,yy);ctx.lineTo(cW+4.3,yy);ctx.stroke();ctx.restore();tx(fp(iv(yy)),cW+5.7,yy)}
   // time scale
   ctx.font=FT;LS('1px');ctx.textBaseline='top';ctx.strokeStyle='#5a5a5e';const every=Math.max(1,Math.ceil(100/cw/6)*6);
@@ -467,7 +467,7 @@ function draw(){if(!fontOK)return;ohlc();
   ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
   for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#8e8e93';tx(k,4,yy-1)}
   // position lines
-  ctx.font=F;LS('1.15px');
+  ctx.font=F;LS('.5px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
   for(const p of positions){const yy=Math.round(y(p.open))+.5,c=p.side==='buy'?'#3b82f6':'#ea4d3c',v=pl(p);
     ctx.setLineDash([4,4]);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.setLineDash([]);
@@ -481,9 +481,9 @@ function draw(){if(!fontOK)return;ohlc();
   const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle='#FFFFFF';ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
-  ctx.font=F;LS('1.7px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,60,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
+  ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,60,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
   const rem=Math.max(0,Math.round((1-tk/path.length)*tfMs/1000));
-  LS('1.7px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,ay-7,61,14);ctx.fillStyle='#000';tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,61,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+6,by);
+  LS('.8px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,ay-7,61,14);ctx.fillStyle='#000';tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,61,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+6,by);
   if(cd){ctx.fillStyle='rgba(0,0,0,.62)';tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+6,by+17)}
   LS('0px');
   // crosshair
