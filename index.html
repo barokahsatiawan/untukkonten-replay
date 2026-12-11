@@ -123,6 +123,7 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 .set p{margin:0;font-size:14px;color:#c7c7cc}.set .hint{font-size:13px;color:var(--mut)}
 code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 </style>
+<style>.zb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 8px}.zb .btn{padding:0 4px;font-size:14px;min-height:42px}.zb .btn:disabled{opacity:.35}</style>
 <section class="view" id="v-settings"><div class="page"><div class="set">
 <div class="sec" style="margin-top:0">Kontrol replay</div>
 <div class="rp" id="rp">
@@ -131,6 +132,7 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
    <button id="bStep" aria-label="Maju 1 candle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button>
    <button id="bSpd" aria-label="Kecepatan" class="spd">4x</button>
   </div>
+<div class="zb" id="zb"><button class="btn" id="zc1">Tutup zona 1</button><button class="btn" id="zc2">Tutup zona 2</button><button class="btn" id="zc3">Tutup zona 3</button></div>
 <div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:#000"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
  <p id="msg">Sekarang memakai <b>data contoh acak</b>, bukan harga asli. Unggah CSV dari MT5 PC untuk data sungguhan.</p>
@@ -412,8 +414,9 @@ function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?b
 /* ---------- panels ---------- */
 let view='chart';
 function pxHTML(v){const s=fp(v);if(digits===3||digits===5)return s.slice(0,-3)+'<big>'+s.slice(-3,-1)+'</big><sup>'+s.slice(-1)+'</sup>';const c=digits>=2?2:1;return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
+function zbUpdate(){for(let no=1;no<=3;no++){const b=$('zc'+no),a=positions.filter(p=>p.zn===no).length,w=pend.filter(o=>o.zn===no&&o.hidden).length;b.disabled=!(a+w);b.textContent='Tutup zona '+no+(a?' ('+a+')':'')}}
 function render(){
-  if(!live)return;
+  if(!live)return;zbUpdate();
   if(view==='chart'||view==='settings'){draw();$('pS').innerHTML=pxHTML(bid());$('pB').innerHTML=pxHTML(ask());
     $('sell').classList.toggle('up',lastDir>0);$('buy').classList.toggle('up',lastDir>0)}
   else if(view==='trade')tradeView();else if(view==='history')histView();else if(view==='quotes')quoteView();
@@ -438,6 +441,7 @@ function applyLayerTP(){
     positions.forEach(set);pend.forEach(set);zoneLog.forEach(set)}
   render();
 }
+for(let no=1;no<=3;no++)$('zc'+no).onclick=()=>closeZone(no);
 for(const side of['B','S'])for(let no=1;no<=3;no++)$('tp'+side+no).addEventListener('change',()=>{if(live)applyLayerTP()});
 function acct(){const fl=positions.reduce((s,p)=>s+pl(p),0),eq=balance+fl,mg=positions.reduce((s,p)=>s+p.open*p.lot*cs()/(num('lev')||500),0);return {fl,eq,mg}}
 function tradeView(){
