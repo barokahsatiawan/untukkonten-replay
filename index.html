@@ -153,7 +153,7 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <div class="g2"><label>Leverage 1:<input id="lev" inputmode="numeric" value="500"></label><span></span></div>
  <div class="g2">
   <label>Warna candle<select id="scheme" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="wb">Putih naik / Biru turun</option><option value="bm">Biru naik / Merah-ungu turun</option><option value="tr">Teal naik / Merah turun</option></select></label>
-  <label>Hitung mundur candle<select id="cdn" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Sembunyikan</option><option value="1">Tampilkan</option></select></label>
+  <label>Hitung mundur candle<select id="cdn" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Sembunyikan</option><option value="1" selected>Tampilkan</option></select></label>
  </div>
  <div class="g2">
   <label>Zona abu-abu (kotak)<select id="azMode" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="auto">Langsung entry otomatis</option><option value="ask">Tanya dulu (form)</option></select></label>
@@ -467,7 +467,7 @@ function draw(){ohlc();
   ctx.font='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('1.15px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
   for(const p of positions){const yy=Math.round(y(p.open))+.5,c=p.side==='buy'?'#3b82f6':'#ea4d3c',v=pl(p);
-    ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();
+    ctx.setLineDash([3,6]);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.setLineDash([]);
     const pre=p.side.toUpperCase()+' '+(+p.lot.toFixed(2))+', ',ty=LY(yy);ctx.fillStyle=c;tx(pre,4,ty);
     ctx.fillStyle=v<0?'#ea4d3c':'#3b82f6';tx((v>0?'+':'')+money(v)+' USD',4+ctx.measureText(pre).width,ty);tags.push([yy,c,p.open])}
   ctx.setLineDash([2,4]);
@@ -475,13 +475,13 @@ function draw(){ohlc();
     ctx.fillStyle=c;tx(o.type.toUpperCase()+' '+(+o.lot.toFixed(2))+' at '+fp(o.price),4,LY(yy));tags.push([yy,c,o.price])}
   ctx.setLineDash([]);LS('0px');ctx.restore();
   // bid line
-  const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([3,2]);if(ay!==by){ctx.strokeStyle='#FFFFFF';ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
+  const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle='#FFFFFF';ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
   ctx.font='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('1.7px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2,yy-7,AX-3,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+2.5,yy-6.5,AX-4,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
   const rem=Math.max(0,Math.round((1-tk/path.length)*tfMs/1000));
   const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+1,ay-7,AX-1,14);ctx.fillStyle='#000';tx(fp(ask()),cW+8,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+1,by-7,AX-1,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+8,by);
-  if(cd)tx(pad(Math.floor(rem/60))+':'+pad(rem%60),cW+8,by+17);
+  if(cd){ctx.fillStyle='rgba(0,0,0,.62)';tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+8,by+17)}
   LS('0px');
   // crosshair
   if(mode==='x'&&xh){ctx.strokeStyle='#8e8e93';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,xh.y+.5);ctx.lineTo(cW,xh.y+.5);ctx.moveTo(xh.x+.5,0);ctx.lineTo(xh.x+.5,cH);ctx.stroke();ctx.setLineDash([]);
