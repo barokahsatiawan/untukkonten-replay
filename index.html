@@ -173,7 +173,11 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <div class="g2">
   <label>Info OHLC + tick di label<select id="ohlcOn" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="1">Tampilkan</option><option value="0">Sembunyikan</option></select></label><span></span>
  </div>
- <button class="btn p" id="apply">Mulai ulang replay</button>
+<div class="sec">Sinkron antar perangkat (Mac dan HP)</div>
+ <div class="g2"><button class="btn p" id="syHost">Buat kode (perangkat utama)</button><button class="btn" id="syOff">Putuskan</button></div>
+ <div class="g2"><label>Kode dari perangkat utama<input id="syncCode" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="mis. K7M2PX"></label><button class="btn" id="syJoin" style="align-self:end">Sambungkan</button></div>
+ <p class="hint" id="syMsg">Belum tersambung. Di satu perangkat tekan Buat kode, lalu ketik kode itu di perangkat lain. Setelah tersambung, pengaturan, CSV, posisi replay, dan trade ikut berubah di kedua perangkat secara langsung.</p>
+  <button class="btn p" id="apply">Mulai ulang replay</button>
  <button class="btn" id="clrObj">Hapus semua kotak gambar</button>
  <p class="hint"><b style="color:#e5e5ea">Ambil data dari MT5 PC:</b> View → Symbols (Ctrl+U) → tab Bars → pilih XAUUSD + M1/M5 + rentang tanggal → Request → Export Bars → simpan .csv → unggah di sini. Format dibaca: <code>&lt;DATE&gt; &lt;TIME&gt; &lt;OPEN&gt; &lt;HIGH&gt; &lt;LOW&gt; &lt;CLOSE&gt;</code>, tanggal <code>2025.11.13</code>. PPI 08:30 New York biasanya tercatat 15:30 (broker GMT+2) atau 16:30 (GMT+3).</p>
  <p class="hint"><b style="color:#e5e5ea">Kontrol (kapsul di atas chart):</b> ⏮ mundur 1 candle (trade setelah titik itu ikut dibatalkan), ▶ putar/jeda, ⏭ maju 1 candle, <b>4x</b> ganti kecepatan (4x = sekitar 1,4 detik per candle M5, seperti di video). Ikon merah-biru kanan atas menampilkan/menyembunyikan panel one-click. Geser chart dengan 1 jari, cubit (2 jari) untuk zoom candle, tarik naik-turun di skala harga kanan untuk zoom vertikal, ketuk 2x skala harga untuk reset. Ikon kotak untuk menggambar zona: zona di atas harga diisi SELL, zona di bawah harga diisi BUY, tersebar rata dari tepi yang dekat ke tepi yang jauh (jumlah, TP dan SL diatur di Settings, lot dari panel SELL/BUY). Entry terjadi otomatis begitu harga menyentuh tiap level. Ikon ⊞ lalu ketuk chart untuk pending order di harga mana saja (bisa bertingkat beberapa entry). Ikon + untuk crosshair. Ketuk posisi di tab Trade untuk tutup atau pasang SL/TP. Spread di sini tetap, padahal saat berita asli bisa melebar.</p>
@@ -229,13 +233,14 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 </nav></div>
 </div>
 
+<script src="peerjs.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let bars=[],from=0,ci=0,tk=0,live=null,path=[],digits=2,tfMs=300000,lastDir=1;
-let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2;
+let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2;let remoteDriving=false;
 let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],seq=1,rects=[],mode='',xh=null,sheetId=0;
 const SPEEDS=[['1x',1],['2x',2],['4x',4],['8x',8],['16x',16],['32x',32],['64x',64],['128x',128],['256x',256]];
 
@@ -327,13 +332,14 @@ const PLAY='<path d="M7 4l13 8-13 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h
 function play(){if(playing||!live)return;playing=true;$('plIco').innerHTML=PAUSE;lastTs=0;raf=requestAnimationFrame(loop)}
 function loop(ts){
   if(!playing)return;
+  if(remoteDriving){raf=requestAnimationFrame(loop);return}
   const dt=lastTs?Math.min(100,ts-lastTs):16;lastTs=ts;
   const dur=tfMs/SPEEDS[spdI][1];acc+=path.length*dt/dur;
   let n=Math.floor(acc);acc-=n;
   while(n-->0&&playing){if(!adv())break}
   render();if(playing)raf=requestAnimationFrame(loop);
 }
-function pause(){playing=false;cancelAnimationFrame(raf);clearTimeout(timer);$('plIco').innerHTML=PLAY}
+function pause(){playing=false;remoteDriving=false;cancelAnimationFrame(raf);clearTimeout(timer);$('plIco').innerHTML=PLAY}
 
 /* ---------- trading ---------- */
 const cs=()=>num('cs')||100;
@@ -553,6 +559,106 @@ fig.addEventListener('wheel',e=>{e.preventDefault();cw=Math.min(40,Math.max(2,cw
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
+/* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
+const SYNC={pe:0,peer:null,conn:null,role:'',code:'',ready:false,applying:false,sent:{},t:0,lastHeavy:0,mid:0,asm:{},tries:0,want:false};
+const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
+const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
+const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
+const syLight=()=>({ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
+const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from]);
+function syStatus(t){const e=$('syMsg');if(e)e.textContent=t}
+function sySend(obj){const c=SYNC.conn;if(!c||!c.open)return;const s=JSON.stringify(obj),N=12000;
+  if(s.length<=N){c.send(s);return}
+  const id=++SYNC.mid,n=Math.ceil(s.length/N);for(let i=0;i<n;i++)c.send(JSON.stringify({c:id,i,n,d:s.slice(i*N,(i+1)*N)}))}
+function syPackBars(){const o={t:[],o:[],h:[],l:[],c:[],v:[],dg:digits,msg:$('msg').innerHTML};for(const b of bars){o.t.push(b.t);o.o.push(b.o);o.h.push(b.h);o.l.push(b.l);o.c.push(b.c);o.v.push(b.tv||0)}return o}
+function syUnpackBars(o){bars=o.t.map((t,i)=>({t,o:o.o[i],h:o.h[i],l:o.l[i],c:o.c[i],tv:o.v[i]}));digits=o.dg;
+  const tf=detectTF();$('lTf').textContent=tf;if(view==='chart')$('ttl').textContent=tf;
+  $('start').min=toInp(bars[0].t);$('start').max=toInp(bars[bars.length-1].t);$('msg').innerHTML=o.msg}
+function syApplySet(d){for(const k in d){const e=$(k);if(!e||e.value===d[k])continue;e.value=d[k];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+  $('lSym').textContent=$('symI').value||'SYMBOL';$('lDesc').textContent=$('descI').value}
+function syBase(){const S=SYNC.sent;S.bars=bars;S.path=path;S.snaps=snaps.slice();S.heavy=syHeavy();S.light=JSON.stringify(syLight());S.setObj=syGetSet();S.set=JSON.stringify(S.setObj)}
+function syApply(m){
+  if(m.e!==undefined){if(m.e<SYNC.pe)return;SYNC.pe=m.e}
+  SYNC.applying=true;
+  try{
+    if(m.B)syUnpackBars(m.B);
+    if(m.T)syApplySet(m.T);
+    if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8]}
+    if(m.P)path=m.P;
+    if(m.S){snaps.length=Math.min(m.S.cut,snaps.length);for(const z of m.S.add)snaps.push(z)}
+    if(m.L){const L=m.L;ci=L.ci;tk=L.tk;spdI=L.sp;cw=L.cw;follow=!!L.fo;if(!follow)endIdx=L.ei;vScale=L.vs;lastDir=L.ld;$('bSpd').textContent=SPEEDS[spdI][0];
+      const b=bars[ci];if(b&&path.length){live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o};for(let k=0;k<tk&&k<path.length;k++){const v=path[k];live.c=v;if(v>live.h)live.h=v;if(v<live.l)live.l=v}}
+      if(L.pl){remoteDriving=true;if(!playing)play()}else if(playing){pause()}}
+    render();
+  }catch(err){syStatus('Gagal menerapkan data: '+err.message)}
+  SYNC.applying=false;syBase();SYNC.ready=true;
+}
+function syFlush(){
+  SYNC.t=0;const c=SYNC.conn;if(!c||!c.open||!SYNC.ready||SYNC.applying)return;
+  const S=SYNC.sent,m={};let any=false,big=false;
+  if(SYNC.full){SYNC.full=false;S.heavy=null;S.path=null;S.snaps=[];S.light=null;S.set=null;S.setObj={}}
+  if(S.bars!==bars){m.B=syPackBars();big=true}
+  const st=syGetSet(),ss=JSON.stringify(st);
+  if(ss!==S.set){const d={},pv=S.setObj||{};for(const k in st)if(pv[k]!==st[k])d[k]=st[k];m.T=d}
+  const h=syHeavy();if(h!==S.heavy){m.H=h}
+  if(S.path!==path){m.P=path;big=true}
+  {const sn=S.snaps||[];if(!(sn.length===snaps.length&&sn[sn.length-1]===snaps[snaps.length-1])){let cut=0;const mx=Math.min(sn.length,snaps.length);while(cut<mx&&sn[cut]===snaps[cut])cut++;m.S={cut,add:snaps.slice(cut)};big=true}}
+  const l=JSON.stringify(syLight());if(l!==S.light)m.L=JSON.parse(l);
+  any=Object.keys(m).length>0;if(!any)return;
+  m.e=SYNC.pe;
+  if(big&&Date.now()-SYNC.lastHeavy<140){syFlushLater(60);return}
+  if(big)SYNC.lastHeavy=Date.now();
+  if(m.B)S.bars=bars;if(m.T){S.set=ss;S.setObj=st}if(m.H)S.heavy=h;if(m.P)S.path=path;if(m.S)S.snaps=snaps.slice();if(m.L)S.light=l;
+  try{sySend(m)}catch(e){}
+}
+{const p0=pause,l0=play;
+  pause=function(){const w=playing;p0();if(w&&!SYNC.applying&&SYNC.conn){SYNC.pe++;SYNC.full=true}};
+  play=function(){const w=playing;l0();if(!w&&playing&&!SYNC.applying&&SYNC.conn){SYNC.pe++;SYNC.full=true}}}
+function syFlushLater(ms){if(!SYNC.t)SYNC.t=setTimeout(syFlush,ms)}
+const syTrig=()=>{if(SYNC.conn&&SYNC.ready&&!SYNC.applying)syFlushLater(33)};
+{const r0=render,d0=draw;render=function(){r0();syTrig()};draw=function(){d0();syTrig()}}
+for(const ev of ['input','change','click','pointerup','keyup'])document.addEventListener(ev,()=>setTimeout(syTrig,0),true);
+function syOnData(raw){
+  let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
+  if(m&&m.n&&m.c){const a=SYNC.asm[m.c]||(SYNC.asm[m.c]={p:[],k:0});a.p[m.i]=m.d;a.k++;if(a.k<m.n)return;delete SYNC.asm[m.c];try{m=JSON.parse(a.p.join(''))}catch(e){return}}
+  if(m&&typeof m==='object')syApply(m);
+}
+function syAttach(c){
+  if(SYNC.conn&&SYNC.conn!==c){try{SYNC.conn.close()}catch(e){}}
+  SYNC.conn=c;SYNC.ready=false;SYNC.asm={};
+  c.on('open',()=>{SYNC.tries=0;syStatus('Tersambung ✓ ('+(SYNC.role==='host'?'perangkat utama':'mengikuti')+'). Kode: '+SYNC.code.toUpperCase());
+    if(SYNC.role==='host'){SYNC.sent={};SYNC.ready=true;syFlushLater(10)}});
+  c.on('data',syOnData);
+  c.on('close',()=>{if(SYNC.conn===c){SYNC.conn=null;SYNC.ready=false;syStatus('Terputus.'+(SYNC.want?' Mencoba menyambung lagi…':''));syRetry()}});
+  c.on('error',()=>{});
+}
+function syRetry(){if(!SYNC.want||SYNC.retryT)return;SYNC.retryT=setTimeout(()=>{SYNC.retryT=0;if(SYNC.want&&!(SYNC.conn&&SYNC.conn.open)&&SYNC.tries++<20)syStart(SYNC.role,SYNC.code,true)},3500)}
+function syStop(keep){SYNC.want=!!keep&&SYNC.want;try{if(SYNC.conn)SYNC.conn.close()}catch(e){}try{if(SYNC.peer)SYNC.peer.destroy()}catch(e){}SYNC.conn=null;SYNC.peer=null;SYNC.ready=false}
+function syStart(role,code,quiet){
+  syStop(true);
+  if(typeof Peer==='undefined'){syStatus('Pustaka sinkron belum termuat. Butuh internet.');return}
+  SYNC.role=role;SYNC.code=code;SYNC.want=true;
+  try{localStorage.setItem('mt5sim_sync',JSON.stringify({role,code}))}catch(e){}
+  const cfg={debug:0},qs=new URLSearchParams(location.search);
+  if(qs.get('peerhost')){cfg.host=qs.get('peerhost');cfg.port=+qs.get('peerport')||9000;cfg.path='/';cfg.secure=false}
+  const id='mt5rs-'+code,peer=SYNC.peer=role==='host'?new Peer(id,cfg):new Peer(cfg);
+  if(!quiet)syStatus(role==='host'?'Menyiapkan kode…':'Menyambung ke '+code.toUpperCase()+'…');
+  peer.on('open',()=>{if(role==='host')syStatus('Menunggu perangkat lain. Kode: '+code.toUpperCase()+'. Ketik kode ini di perangkat kedua.');
+    else{syAttach(peer.connect(id,{serialization:'json',reliable:true}))}});
+  peer.on('connection',c=>{if(role==='host'){c.serialization='json';syAttach(c)}else try{c.close()}catch(e){}});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){syStatus('Kode sedang dipakai. Menunggu sebentar…');syRetry()}
+    else if(e.type==='peer-unavailable'){syStatus('Kode '+code.toUpperCase()+' belum ditemukan. Pastikan perangkat utama sudah membuat kode, lalu coba lagi.');syRetry()}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){syStatus('Server sambungan belum terjangkau. Mencoba lagi…');syRetry()}
+    else syStatus('Gagal: '+e.type)});
+}
+const syCode=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+$('syHost').onclick=()=>syStart('host',syCode());
+$('syJoin').onclick=()=>{const c=String($('syncCode').value).trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<4){syStatus('Isi kode dari perangkat utama.');return}syStart('join',c)};
+$('syOff').onclick=()=>{SYNC.want=false;syStop();try{localStorage.removeItem('mt5sim_sync')}catch(e){}syStatus('Sinkron dimatikan.')};
+function syAuto(){try{const s=JSON.parse(localStorage.getItem('mt5sim_sync')||'null');if(s&&s.code){if(s.role==='join')$('syncCode').value=s.code.toUpperCase();syStart(s.role,s.code,true);syStatus('Menyambung lagi ke kode '+s.code.toUpperCase()+'…')}}catch(e){}}
+setTimeout(syAuto,900);
 $('demo').click();
 // gambar ulang setelah Roboto selesai dimuat (tanpa sempat tampil dengan font cadangan)
 Promise.all([document.fonts.load('500 10.8px "Roboto"'),document.fonts.ready]).catch(()=>{}).then(()=>{fontOK=true;render()});
