@@ -15,6 +15,8 @@
 <meta name="claude:search" content="Simulator replay candle yang meniru tampilan MetaTrader 5 versi HP: chart hitam, label harga hijau, garis posisi BUY/SELL dengan profit, panel one-click SELL-lot-BUY dan tab Quotes, Chart, Trade, History, Settings. Unggah CSV candle dari MT5 PC, pilih jam mulai seperti rilis PPI, lalu putar candle dengan cepat dan buka atau tutup posisi seperti trading sungguhan.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Roboto";src:url("fonts/Roboto-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+
 /* VOICE: tiruan aplikasi MetaTrader 5 iPhone, tanpa hiasan tambahan.
    IDEA: layar Chart MT5 mobile yang candle-nya diputar ulang dari data historis.
    PICTURE: chart hitam penuh layar dengan garis posisi, label harga teal, dan panel one-click.
@@ -427,7 +429,8 @@ function openSheet(id){const p=positions.find(q=>q.id===id);if(!p)return;sheetId
 let G={};
 function ohlc(){const el=$('lOhlc');if(!el)return;if($('ohlcOn').value!=='1'||!live){el.textContent='';return}el.textContent=', '+fp(live.o)+' '+fp(live.h)+' '+fp(live.l)+' '+fp(live.c)+' '+tk}
 function tx(t,x,y){const s=ctx.strokeStyle,lw=ctx.lineWidth,ld=ctx.getLineDash();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.22;ctx.setLineDash([]);ctx.fillText(t,x,y);ctx.strokeText(t,x,y);ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.setLineDash(ld)}
-function draw(){ohlc();
+let fontOK=false;
+function draw(){if(!fontOK)return;ohlc();
   const dpr=devicePixelRatio||1,W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
@@ -440,14 +443,14 @@ function draw(){ohlc();
   const y=v=>(hi-v)/(hi-lo)*cH,x=i=>cW-(endIdx-i+.5)*cw,iv=yy=>hi-yy/cH*(hi-lo),ix=xx=>endIdx+.5-(cW-xx)/cw;
   G={y,x,iv,ix,cW,cH};
   const SCH={wb:{up:'#2F5BFF',dn:'#FFFFFF',line:'#F0412F',tag:'#F0412F'},bm:{up:'#2f93dd',dn:'#b8285a',line:'#d1d1d6',tag:'#5f6368'},tr:{up:'#4fb69b',dn:'#e5675e',line:'#c7c7cc',tag:'#5fc2a6'}},SC=SCH[$('scheme').value]||SCH.wb;
-  const F='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif',FA=F;const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
+  const F='500 10.8px "Roboto", Arial, sans-serif',FA=F,FT='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
   // frame
   ctx.strokeStyle='#48484A';ctx.lineWidth=.7;ctx.strokeRect(.35,.35,cW,cH);ctx.lineWidth=1;
   // price scale: 17 evenly spaced labels like MT5
   ctx.font=FA;LS('1.7px');ctx.fillStyle='#e0e0e0';ctx.textBaseline='middle';const rows=19;
   for(let k=1;k<rows;k++){const yy=Math.round(k*cH/rows)+.5;ctx.save();ctx.strokeStyle='#5a5a5e';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(cW+1,yy);ctx.lineTo(cW+4.3,yy);ctx.stroke();ctx.restore();tx(fp(iv(yy)),cW+5.7,yy)}
   // time scale
-  ctx.font=F;LS('1px');ctx.textBaseline='top';ctx.strokeStyle='#5a5a5e';const every=Math.max(1,Math.ceil(100/cw/6)*6);
+  ctx.font=FT;LS('1px');ctx.textBaseline='top';ctx.strokeStyle='#5a5a5e';const every=Math.max(1,Math.ceil(100/cw/6)*6);
   for(const[i,b]of vis)if(i%every===0){const xx=Math.round(x(i))+.5;if(xx>2&&xx<cW-80){ctx.beginPath();ctx.moveTo(xx,cH+4.5);ctx.lineTo(xx,cH+9);ctx.stroke();ctx.fillStyle='#e0e0e0';tx(tAx(b.t),xx+4,cH+6.5)}}
   {const tx=x(ci)+cw*2;if(tx<cW-6){ctx.fillStyle='#8e8e93';ctx.beginPath();ctx.moveTo(tx-6,cH);ctx.lineTo(tx+6,cH);ctx.lineTo(tx,cH-7);ctx.fill();ctx.fillStyle='#f2f2f7'}}
   ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillRect(cW+1,cH-22,AX-1,22);ctx.fillStyle='#e0e0e0';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cW+AX/2-6+k*6,cH-11,1.7,0,7);ctx.fill()}ctx.font=F;
@@ -464,7 +467,7 @@ function draw(){ohlc();
   ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
   for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#8e8e93';tx(k,4,yy-1)}
   // position lines
-  ctx.font='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('1.15px');
+  ctx.font=F;LS('1.15px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
   for(const p of positions){const yy=Math.round(y(p.open))+.5,c=p.side==='buy'?'#3b82f6':'#ea4d3c',v=pl(p);
     ctx.setLineDash([4,4]);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.setLineDash([]);
@@ -478,7 +481,7 @@ function draw(){ohlc();
   const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle='#FFFFFF';ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
-  ctx.font='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('1.7px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,60,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
+  ctx.font=F;LS('1.7px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,60,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
   const rem=Math.max(0,Math.round((1-tk/path.length)*tfMs/1000));
   LS('1.7px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,ay-7,61,14);ctx.fillStyle='#000';tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,61,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+6,by);
   if(cd){ctx.fillStyle='rgba(0,0,0,.62)';tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+6,by+17)}
@@ -551,6 +554,8 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
 $('demo').click();
+// gambar ulang setelah Roboto selesai dimuat (tanpa sempat tampil dengan font cadangan)
+Promise.all([document.fonts.load('500 10.8px "Roboto"'),document.fonts.ready]).catch(()=>{}).then(()=>{fontOK=true;render()});
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
