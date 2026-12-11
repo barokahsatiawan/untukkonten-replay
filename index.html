@@ -469,8 +469,7 @@ function draw(){if(!fontOK)return;ohlc();
   // rectangles (drawn objects)
   ctx.save();ctx.beginPath();ctx.rect(0,0,cW,cH);ctx.clip();
   for(const r of rects){const x1=x(r.i1)-cw/2,x2=x(r.i2)+cw/2,y1=y(r.p1),y2=y(r.p2);ctx.fillStyle='rgba(216,216,220,.92)';ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
-    {const lo=Math.min(r.p1,r.p2),hi=Math.max(r.p1,r.p2),nn=Math.min(30,Math.max(1,parseInt($('azN').value)||4)),xa=Math.min(x1,x2),xb=Math.max(x1,x2);ctx.strokeStyle='#5f5f64';ctx.lineWidth=1;ctx.setLineDash([]);
-     for(let k=0;k<(nn<2?1:nn);k++){const pv=nn<2?(lo>bid()?lo:hi):lo+(hi-lo)*k/(nn-1),yy=Math.round(y(pv))+.5;ctx.beginPath();ctx.moveTo(xa,yy);ctx.lineTo(xb,yy);ctx.stroke()}}}
+    ctx.strokeStyle='#FFFFFF';ctx.lineWidth=1;ctx.setLineDash([]);for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke()}}
   // candles
   const bw=Math.max(1,Math.round(cw*.62));
   for(const[i,b]of vis){const xx=Math.round(x(i)),col=b.c>=b.o?SC.up:SC.dn;ctx.fillStyle=col;
@@ -496,6 +495,7 @@ function draw(){if(!fontOK)return;ohlc();
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
   ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,60,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
+  LS('.8px');for(const r of rects)for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;if(yy>0&&yy<cH){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,yy-7,61,14);ctx.fillStyle='#000';tx(fp(pv),cW+6,yy)}}LS('0px');
   const rem=Math.max(0,Math.round((1-tk/path.length)*tfMs/1000));
   LS('.8px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,ay-7,61,14);ctx.fillStyle='#000';tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,61,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+6,by);
   if(cd){ctx.fillStyle='rgba(0,0,0,.62)';tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+6,by+17)}
