@@ -443,7 +443,7 @@ function draw(){if(!fontOK)return;ohlc();
   const y=v=>(hi-v)/(hi-lo)*cH,x=i=>cW-(endIdx-i+.5)*cw,iv=yy=>hi-yy/cH*(hi-lo),ix=xx=>endIdx+.5-(cW-xx)/cw;
   G={y,x,iv,ix,cW,cH};
   const SCH={wb:{up:'#2F5BFF',dn:'#FFFFFF',line:'#F0412F',tag:'#F0412F'},bm:{up:'#2f93dd',dn:'#b8285a',line:'#d1d1d6',tag:'#5f6368'},tr:{up:'#4fb69b',dn:'#e5675e',line:'#c7c7cc',tag:'#5fc2a6'}},SC=SCH[$('scheme').value]||SCH.wb;
-  const F='500 10.8px "Roboto", Arial, sans-serif',FA=F,FT='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
+  const F='500 11.8px "Roboto", Arial, sans-serif',FA=F,FT='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
   // frame
   ctx.strokeStyle='#48484A';ctx.lineWidth=.7;ctx.strokeRect(.35,.35,cW,cH);ctx.lineWidth=1;
   // price scale: 17 evenly spaced labels like MT5
