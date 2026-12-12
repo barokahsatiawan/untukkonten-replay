@@ -339,22 +339,14 @@ function tick(){const r=adv();render();return r}
 function stepCandle(){const c0=ci;let g=0;while(ci===c0&&adv()&&g++<20000){}render()}
 const PLAY='<path d="M7 4l13 8-13 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
 function play(){if(playing||!live)return;playing=true;$('plIco').innerHTML=PAUSE;lastTs=0;raf=requestAnimationFrame(loop)}
-let slowNow=false;
-function nearTrigger(){
-  if(!pend.length||SPEEDS[spdI][1]<=1)return false;
-  let r=0,c=0;for(let i=Math.max(0,ci-20);i<ci;i++){r+=bars[i].h-bars[i].l;c++}
-  const thr=Math.max((c?r/c:0)*0.6,(bid()||1)*0.0002);
-  for(const o of pend){let d;if(o.hidden){if(o.wait)continue;d=o.type[0]==='s'?o.lo-bid():ask()-o.hi}
-    else d=o.type==='buy limit'?ask()-o.price:o.type==='sell limit'?o.price-bid():o.type==='buy stop'?o.price-ask():bid()-o.price;
-    if(d>0&&d<=thr)return true}
-  return false}
+let slowNow=false,slowHold=0,fillNow=false;
 function loop(ts){
   if(!playing)return;
   if(remoteDriving){raf=requestAnimationFrame(loop);return}
   const dt=lastTs?Math.min(100,ts-lastTs):16;lastTs=ts;
-  const nz=nearTrigger();if(nz!==slowNow){slowNow=nz;$('bSpd').textContent=nz?'1x':SPEEDS[spdI][0]}
+  const nz=SPEEDS[spdI][1]>1&&performance.now()<slowHold;if(nz!==slowNow){slowNow=nz;$('bSpd').textContent=nz?'1x':SPEEDS[spdI][0]}
   cprog+=dt*(nz?1:SPEEDS[spdI][1])/tfMs;
-  for(let g=0;playing&&g<30000;g++){if(tk<path.length?tt[tk]>cprog:cprog<1)break;if(!adv())break}
+  for(let g=0;playing&&g<30000;g++){if(tk<path.length?tt[tk]>cprog:cprog<1)break;if(!adv())break;if(fillNow){fillNow=false;cprog=Math.max(0,tt[tk-1]||0);break}}
   render();if(playing)raf=requestAnimationFrame(loop);
 }
 function pause(){if(slowNow){slowNow=false;$('bSpd').textContent=SPEEDS[spdI][0]}playing=false;remoteDriving=false;cancelAnimationFrame(raf);clearTimeout(timer);$('plIco').innerHTML=PLAY}
@@ -382,7 +374,7 @@ function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.p
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
 function checkPend(){for(const o of pend.slice()){if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.lo:ask()<=o.hi):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
-  if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.type[0]==='s'?bid():ask()));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
+  if(hit){fillNow=true;slowHold=performance.now()+3000;pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.type[0]==='s'?bid():ask()));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
   const k=kind(qSide,px),n=Math.max(1,parseInt($('qN').value)||1),d=num('qD')||0;
