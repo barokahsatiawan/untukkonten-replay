@@ -339,15 +339,25 @@ function tick(){const r=adv();render();return r}
 function stepCandle(){const c0=ci;let g=0;while(ci===c0&&adv()&&g++<20000){}render()}
 const PLAY='<path d="M7 4l13 8-13 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
 function play(){if(playing||!live)return;playing=true;$('plIco').innerHTML=PAUSE;lastTs=0;raf=requestAnimationFrame(loop)}
+let slowNow=false;
+function nearTrigger(){
+  if(!pend.length||SPEEDS[spdI][1]<=1)return false;
+  let r=0,c=0;for(let i=Math.max(0,ci-20);i<ci;i++){r+=bars[i].h-bars[i].l;c++}
+  const thr=Math.max((c?r/c:0)*0.6,(bid()||1)*0.0002);
+  for(const o of pend){let d;if(o.hidden){if(o.wait)continue;d=o.type[0]==='s'?o.lo-bid():ask()-o.hi}
+    else d=o.type==='buy limit'?ask()-o.price:o.type==='sell limit'?o.price-bid():o.type==='buy stop'?o.price-ask():bid()-o.price;
+    if(d>0&&d<=thr)return true}
+  return false}
 function loop(ts){
   if(!playing)return;
   if(remoteDriving){raf=requestAnimationFrame(loop);return}
   const dt=lastTs?Math.min(100,ts-lastTs):16;lastTs=ts;
-  cprog+=dt*SPEEDS[spdI][1]/tfMs;
+  const nz=nearTrigger();if(nz!==slowNow){slowNow=nz;$('bSpd').textContent=nz?'1x':SPEEDS[spdI][0]}
+  cprog+=dt*(nz?1:SPEEDS[spdI][1])/tfMs;
   for(let g=0;playing&&g<30000;g++){if(tk<path.length?tt[tk]>cprog:cprog<1)break;if(!adv())break}
   render();if(playing)raf=requestAnimationFrame(loop);
 }
-function pause(){playing=false;remoteDriving=false;cancelAnimationFrame(raf);clearTimeout(timer);$('plIco').innerHTML=PLAY}
+function pause(){if(slowNow){slowNow=false;$('bSpd').textContent=SPEEDS[spdI][0]}playing=false;remoteDriving=false;cancelAnimationFrame(raf);clearTimeout(timer);$('plIco').innerHTML=PLAY}
 
 /* ---------- trading ---------- */
 const cs=()=>num('cs')||100;
@@ -371,8 +381,8 @@ let zoneLog=[],zoneUsed=[];
 function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.push({id:seq++,side,lot,open,t:nowT(),sl,tp});tuk()}
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
-function checkPend(){for(const o of pend.slice()){if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
-  if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=o.price}}}}
+function checkPend(){for(const o of pend.slice()){if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.lo:ask()<=o.hi):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
+  if(hit){pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.type[0]==='s'?bid():ask()));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
   const k=kind(qSide,px),n=Math.max(1,parseInt($('qN').value)||1),d=num('qD')||0;
@@ -389,7 +399,7 @@ function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(100,n));
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
   const wait=side==='sell'?bid()>=lo:ask()<=hi;
-  for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
+  for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,tpD:lt>0?0:tpD,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
   render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+(wait?' menunggu harga keluar lalu menyentuh kotak':' menunggu harga menyentuh kotak'))}
 function zoneDrawn(lo,hi){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
@@ -542,7 +552,7 @@ $('bPlay').onclick=()=>playing?pause():play();
 $('bStep').onclick=()=>{pause();stepCandle()};
 $('bBack').onclick=back;
 $('bOc').onclick=()=>{$('oc').classList.toggle('off');draw()};
-$('bSpd').onclick=()=>{spdI=(spdI+1)%SPEEDS.length;$('bSpd').textContent=SPEEDS[spdI][0];toast('Kecepatan '+SPEEDS[spdI][0])};
+$('bSpd').onclick=()=>{spdI=(spdI+1)%SPEEDS.length;if(!slowNow)$('bSpd').textContent=SPEEDS[spdI][0];toast('Kecepatan '+SPEEDS[spdI][0])};
 $('bX').onclick=()=>{mode=mode==='x'?'':'x';xh=null;$('bX').classList.toggle('on',mode==='x');$('bO').classList.remove('on');$('bNew').classList.remove('on');draw()};
 $('bO').onclick=()=>{mode=mode==='r'?'':'r';$('bO').classList.toggle('on',mode==='r');$('bX').classList.remove('on');$('bNew').classList.remove('on');if(mode==='r')toast('Tarik di chart untuk gambar kotak');draw()};
 $('bF').onclick=()=>toast('Indikator belum tersedia');
