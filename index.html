@@ -373,8 +373,8 @@ let zoneLog=[],zoneUsed=[];
 function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.push({id:seq++,side,lot,open,t:nowT(),sl,tp});tuk()}
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
-function checkPend(){for(const o of pend.slice()){if(o.hidden&&ci>o.b){pend.splice(pend.indexOf(o),1);continue}if(o.hidden&&ci<o.a)continue;if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.lo:ask()<=o.hi):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
-  if(hit){fillNow=true;slowHold=performance.now()+3000;pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.type[0]==='s'?bid():ask()));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
+function checkPend(){for(const o of pend.slice()){if(o.hidden&&ci>o.b){pend.splice(pend.indexOf(o),1);continue}if(o.hidden&&ci<o.a)continue;if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.price:ask()<=o.price):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
+  if(hit){fillNow=true;slowHold=performance.now()+3000;pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.price));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
   const k=kind(qSide,px),n=Math.max(1,parseInt($('qN').value)||1),d=num('qD')||0;
@@ -386,7 +386,7 @@ function armZones(){
     if(r.i1===r.i2&&Math.abs(G.y(r.p1)-G.y(r.p2))<4){rects.splice(rects.indexOf(r),1);continue}
     r.no=zoneNo+1;try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2),Math.min(r.i1,r.i2),Math.max(r.i1,r.i2))}catch(err){toast('Zona gagal: '+err.message)}}
 }
-function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const r=[];for(let i=0;i<n;i++)r.push(+(lo+Math.random()*(hi-lo)).toFixed(digits));r.sort((x,y)=>side==='sell'?x-y:y-x);return r}
+function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const r=[];for(let i=0;i<n;i++)r.push(+Math.min(hi,Math.max(lo,lo+(i+.5+(Math.random()-.5)*.7)/n*(hi-lo))).toFixed(digits));r.sort((x,y)=>side==='sell'?x-y:y-x);return r}
 function zoneEntry(side,lo,hi,lot,n,tpD,slD,no,a,b){
   if(a==null){a=-1e9;b=1e9}
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(100,n));
