@@ -247,7 +247,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let bars=[],from=0,ci=0,tk=0,live=null,path=[],digits=2,tfMs=300000,lastDir=1;
-let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2;let remoteDriving=false,zoneNo=0,tt=[],cprog=0;
+let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2,fOff=null;let remoteDriving=false,zoneNo=0,tt=[],cprog=0;
 let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],seq=1,rects=[],mode='',xh=null,sheetId=0;
 const SPEEDS=[['1x',1],['2x',2],['4x',4],['8x',8],['16x',16],['32x',32],['64x',64],['128x',128],['256x',256]];
 
@@ -478,7 +478,7 @@ function draw(){if(!fontOK)return;ohlc();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const AX=68,BT=22,cW=W-AX,cH=H-BT,n=Math.max(5,Math.floor(cW/cw));
-  if(follow)endIdx=ci+Math.max(3,Math.round(n*.14));
+  if(follow)endIdx=ci+(fOff!=null?fOff:Math.max(3,Math.round(n*.14)));
   endIdx=Math.min(Math.max(endIdx,from+5),ci+n-3);
   const s=Math.max(from,endIdx-n+1),vis=[];for(let i=s;i<=Math.min(ci,endIdx);i++)vis.push([i,i===ci?live:bars[i]]);
   let hi=-1e18,lo=1e18;for(const[,b]of vis){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}
@@ -589,11 +589,11 @@ fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&
   if(!g0)return;
   if(g0.vy!=null){vScale=Math.min(8,Math.max(.15,g0.vs*Math.exp((e.offsetY-g0.vy)/150)));draw();return}
   if(g0.rect){g0.rect.i2=Math.round(G.ix(e.offsetX));g0.rect.p2=G.iv(e.offsetY);draw();return}
-  const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;endIdx=g0.e-d;if(endIdx>=ci+2)follow=true;draw()}});
+  const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;fOff=null;endIdx=g0.e-d;if(endIdx>=ci+2){follow=true;fOff=Math.min(endIdx-ci,Math.max(3,Math.floor(((G.cW||300)/cw)-3)))}draw()}});
 const up=e=>{if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
 fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
-fig.addEventListener('dblclick',e=>{if(G.cW&&e.offsetX>G.cW)vScale=1;else follow=true;draw()});
-let lastTap=0;fig.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=Date.now();if(n-lastTap<300){if(G.cW&&e.offsetX>G.cW)vScale=1;else follow=true;draw()}lastTap=n});
+fig.addEventListener('dblclick',e=>{if(G.cW&&e.offsetX>G.cW)vScale=1;else{follow=true;fOff=null}draw()});
+let lastTap=0;fig.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=Date.now();if(n-lastTap<300){if(G.cW&&e.offsetX>G.cW)vScale=1;else{follow=true;fOff=null}draw()}lastTap=n});
 fig.addEventListener('wheel',e=>{e.preventDefault();cw=Math.min(40,Math.max(2,cw*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
@@ -603,7 +603,7 @@ const SYNC={tx:0,rx:0,err:'',pe:0,peer:null,conn:null,role:'',code:'',ready:fals
 const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
 const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
 const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
-const syLight=()=>({cp:+cprog.toFixed(4),ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
+const syLight=()=>({cp:+cprog.toFixed(4),ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,fx:fOff,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
 const syHeavy=()=>JSON.stringify([positions,pend,history,rects,zoneLog,balance,bal0,seq,from,zoneNo,zoneUsed]);
 let syBase0='',syShowT=0;
 function syShow(){syShowT=0;const e=$('syMsg');if(e)e.textContent=syBase0+(SYNC.conn?'  [kirim '+SYNC.tx+' · terima '+SYNC.rx+(SYNC.err?' · galat: '+SYNC.err:'')+']':'')}
@@ -628,7 +628,7 @@ function syApply(m){
     if(m.H){const h=JSON.parse(m.H);positions=h[0];pend=h[1];history=h[2];rects=h[3];zoneLog=h[4];balance=h[5];bal0=h[6];seq=h[7];from=h[8];zoneNo=h[9]||0;zoneUsed=h[10]||[]}
     if(m.P)path=m.P;if(m.TT)tt=m.TT;
     if(m.S){snaps.length=Math.min(m.S.cut,snaps.length);for(const z of m.S.add)snaps.push(z)}
-    if(m.L){const L=m.L;ci=L.ci;tk=L.tk;cprog=L.cp||0;spdI=L.sp;cw=L.cw;follow=!!L.fo;if(!follow)endIdx=L.ei;vScale=L.vs;lastDir=L.ld;$('bSpd').textContent=SPEEDS[spdI][0];
+    if(m.L){const L=m.L;ci=L.ci;tk=L.tk;cprog=L.cp||0;spdI=L.sp;cw=L.cw;follow=!!L.fo;fOff=L.fx!=null?L.fx:null;if(!follow)endIdx=L.ei;vScale=L.vs;lastDir=L.ld;$('bSpd').textContent=SPEEDS[spdI][0];
       const b=bars[ci];if(b&&path.length){live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o};for(let k=0;k<tk&&k<path.length;k++){const v=path[k];live.c=v;if(v>live.h)live.h=v;if(v<live.l)live.l=v}}
       if(L.pl){remoteDriving=true;if(!playing)play()}else if(playing){pause()}}
     render();
