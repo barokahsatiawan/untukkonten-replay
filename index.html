@@ -373,7 +373,7 @@ let zoneLog=[],zoneUsed=[];
 function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.push({id:seq++,side,lot,open,t:nowT(),sl,tp});tuk()}
 function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;openPos(side,lot,null,null);render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
-function checkPend(){for(const o of pend.slice()){if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.lo:ask()<=o.hi):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
+function checkPend(){for(const o of pend.slice()){if(o.hidden&&ci>o.b){pend.splice(pend.indexOf(o),1);continue}if(o.hidden&&ci<o.a)continue;if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.lo:ask()<=o.hi):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
   if(hit){fillNow=true;slowHold=performance.now()+3000;pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.type[0]==='s'?bid():ask()));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
 function qInfo(){const px=num('qPx');$('qBuy').classList.toggle('on',qSide==='buy');$('qSell').classList.toggle('on',qSide==='sell');
   if(!(px>0)||!live){$('qInfo').textContent='Isi harga entry.';return}
@@ -384,25 +384,26 @@ function armZones(){
   for(const r of rects.slice()){
     if(r.armed||r===drawing)continue;r.armed=true;
     if(r.i1===r.i2&&Math.abs(G.y(r.p1)-G.y(r.p2))<4){rects.splice(rects.indexOf(r),1);continue}
-    r.no=zoneNo+1;try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2))}catch(err){toast('Zona gagal: '+err.message)}}
+    r.no=zoneNo+1;try{zoneDrawn(Math.min(r.p1,r.p2),Math.max(r.p1,r.p2),Math.min(r.i1,r.i2),Math.max(r.i1,r.i2))}catch(err){toast('Zona gagal: '+err.message)}}
 }
 function zoneLadder(side,lo,hi,n){n=Math.max(1,n);const r=[];for(let i=0;i<n;i++)r.push(+(lo+Math.random()*(hi-lo)).toFixed(digits));r.sort((x,y)=>side==='sell'?x-y:y-x);return r}
-function zoneEntry(side,lo,hi,lot,n,tpD,slD,no){
+function zoneEntry(side,lo,hi,lot,n,tpD,slD,no,a,b){
+  if(a==null){a=-1e9;b=1e9}
   const sl=slD>0?(side==='sell'?hi+slD:lo-slD):null,ps=zoneLadder(side,lo,hi,Math.min(100,n));
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
   const wait=side==='sell'?bid()>=lo:ask()<=hi;
-  for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,tpD:lt>0?0:tpD,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
-  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+(wait?' menunggu harga keluar lalu menyentuh kotak':' menunggu harga menyentuh kotak'))}
-function zoneDrawn(lo,hi){
+  for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,a,b,tpD:lt>0?0:tpD,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
+  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+(wait?' menunggu candle keluar lalu menyentuh kotak':' menunggu candle menyentuh kotak'))}
+function zoneDrawn(lo,hi,a,b){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
-  if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no);return}
-  zoneCtx={lo,hi,no};openPend(side==='sell'?lo:hi,side)}
+  if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no,a,b);return}
+  zoneCtx={lo,hi,no,a,b};openPend(side==='sell'?lo:hi,side)}
 function openPend(px,side){if(!live)return;if(side)qSide=side;if(side&&!zoneCtx)zoneCtx=null;
   $('qZ').parentElement.style.display=zoneCtx?'grid':'none';$('qZ').value=zoneCtx?'zone':'fix';if(zoneCtx)$('qN').value=parseInt($('azN').value)||4;else $('qN').value=1;
 $('qPx').value=fp(px??bid());$('qLot').value=$('lot').value;$('qSL').value='';$('qTP').value='';qInfo();$('pend').classList.add('on')}
 function placePend(){const px=num('qPx'),lot=Math.round((num('qLot')||0)*100)/100;if(!(px>0)||lot<=0)return;
   const k=kind(qSide,px),n=Math.min(100,Math.max(1,parseInt($('qN').value)||1)),d=num('qD')||0,dir=(k==='buy limit'||k==='sell stop')?-1:1,sl=num('qSL'),tp=num('qTP');
-  if(zoneCtx&&$('qZ').value==='zone'){zoneEntry(qSide,zoneCtx.lo,zoneCtx.hi,lot,n,0,0,zoneCtx.no);if(sl>0||tp>0)for(const o of pend.slice(-n)){if(sl>0)o.sl=sl;if(tp>0)o.tp=tp}$('pend').classList.remove('on');zoneCtx=null;return}
+  if(zoneCtx&&$('qZ').value==='zone'){zoneEntry(qSide,zoneCtx.lo,zoneCtx.hi,lot,n,0,0,zoneCtx.no,zoneCtx.a,zoneCtx.b);if(sl>0||tp>0)for(const o of pend.slice(-n)){if(sl>0)o.sl=sl;if(tp>0)o.tp=tp}$('pend').classList.remove('on');zoneCtx=null;return}
   for(let i=0;i<n;i++)pend.push({id:seq++,type:k,price:+(px+dir*d*i).toFixed(digits),lot,sl:sl>0?sl:null,tp:tp>0?tp:null});
   $('pend').classList.remove('on');toast(n+' pending '+k+' dipasang');render()}
 function close(id,why){
