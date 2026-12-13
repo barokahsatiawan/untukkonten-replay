@@ -437,9 +437,7 @@ function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?b
 
 /* ---------- panels ---------- */
 let view='chart';
-function pxHTML(v){const s=fp(v);if(digits<=0){const c=Math.min(2,s.length);return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
-  const sup=s.slice(-1),r=s.slice(0,-1);let k=r.length,got=0;while(k>0&&got<2){k--;if(/\d/.test(r[k]))got++}
-  return r.slice(0,k)+'<big>'+r.slice(k)+'</big><sup>'+sup+'</sup>'}
+function pxHTML(v){const s=fp(v);if(digits>=3){const k=s.length-1;return s.slice(0,k-2)+'<big>'+s.slice(k-2,k)+'</big><sup>'+s.slice(k)+'</sup>'}const c=Math.min(digits<=0?2:digits,s.length);return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
 function zbUpdate(){for(let no=1;no<=5;no++){const b=$('zc'+no),a=positions.filter(p=>p.zn===no).length;b.disabled=!a;b.textContent='Close all zona '+no+(a?' ('+a+')':'')}}
 function render(){
   if(!live)return;zbUpdate();
