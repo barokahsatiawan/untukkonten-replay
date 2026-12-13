@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("mt5sim_theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -22,12 +23,15 @@
    PICTURE: chart hitam penuh layar dengan garis posisi, label harga teal, dan panel one-click.
    COLOUR and TYPE: hitam #000, teal #4fb69b naik, salmon #e5675e turun, biru iOS #3b82f6; font sistem iOS.
    LAYOUT: bar atas, chart, panel SELL/lot/BUY, tab bar mengambang di bawah; tab lain menggantikan chart. */
-:root{color-scheme:dark;--bg:#000;--ink:#f2f2f2;--mut:#8e8e93;--ln:#2c2c2e;--up:#4fb69b;--dn:#e5675e;--blue:#3b82f6;--card:#1c1c1e}
+:root,:root[data-theme="dark"]{color-scheme:dark;--bg:#000;--ink:#f2f2f2;--mut:#8e8e93;--ln:#2c2c2e;--up:#4fb69b;--dn:#e5675e;--blue:#3b82f6;--card:#1c1c1e;--ic:#e5e5ea;--icOn:#1f2a3d;--ttl:#fff;--lbl:#e0e0e0;--desc:#d1d1d6;--sym:var(--blue);--toast:#2c2c2ef0;--toastInk:#f2f2f2;--oc:#3A3A3C;--lotInk:#fff;--navBg:#262626;--navBr:#444;--navSh:rgba(0,0,0,.6);--navInk:#fff;--navOn:#4a80ee;--navPill:#0d0d0d;--inBr:#3a3a3c;--btn:#2c2c2e;--ink2:#d1d1d6;--ink3:#c7c7cc;--hintB:#e5e5ea;--sheetBg:#0008;--sheetBg2:#000a;--sheetIn:#1c1c1e;--sheetIn2:#000;--sheetLn:#2c2c2e;--qInfo:#8e8e93;--strong:#fff}
+:root[data-theme="light"]{color-scheme:light;--bg:#FFFFFF;--ink:#111111;--mut:#666666;--ln:#E5E5E5;--up:#26A69A;--dn:#EF5350;--blue:#2F80ED;--card:#F2F2F2;--ic:#444444;--icOn:#E3EEFC;--ttl:#222222;--lbl:#222222;--desc:#555555;--sym:#222222;--toast:#333333f0;--toastInk:#ffffff;--oc:#D0D0D0;--lotInk:#000000;--navBg:#FFFFFF;--navBr:#D9D9D9;--navSh:rgba(0,0,0,.14);--navInk:#000000;--navOn:#2F80ED;--navPill:#E9E9EB;--inBr:#D0D0D0;--btn:#EDEDED;--ink2:#444444;--ink3:#555555;--hintB:#222222;--sheetBg:#0006;--sheetBg2:#0006;--sheetIn:#FFFFFF;--sheetIn2:#FFFFFF;--sheetLn:#E5E5E5;--qInfo:#666666;--strong:#111111}
+:root[data-theme="light"] #bX img,:root[data-theme="light"] #bF img,:root[data-theme="light"] #bO img{filter:invert(1);opacity:.7}
+:root[data-theme="light"] #bNew img,:root[data-theme="light"] #bOc img{filter:invert(1) hue-rotate(180deg)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:#000;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
-input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:100%;user-select:text}
+input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:100%;user-select:text}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -35,11 +39,11 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 <body>
 <style>
 .app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-.bar{height:49px;display:flex;align-items:center;padding:5px 5px 0 12px;gap:4px;flex:none;background:#000;box-shadow:none;border:0}
-.bar .ttl{font:700 17.3px "NarrowB","Arial Narrow",sans-serif;min-width:56px;padding-left:1px;-webkit-text-stroke:0;-webkit-font-smoothing:antialiased;color:#fff;height:auto;display:block}
+.bar{height:49px;display:flex;align-items:center;padding:5px 5px 0 12px;gap:4px;flex:none;background:var(--bg);box-shadow:none;border:0}
+.bar .ttl{font:700 17.3px "NarrowB","Arial Narrow",sans-serif;min-width:56px;padding-left:1px;-webkit-text-stroke:0;-webkit-font-smoothing:antialiased;color:var(--ttl);height:auto;display:block}
 .bar .mid{flex:1;display:flex;justify-content:flex-start;gap:1.7px;padding-left:86.2px}.bar .rt{display:flex;gap:1px}
-.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:#e5e5ea}
-.ic img{width:24.2px;height:24.2px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}#bF img{width:24px;height:24px}#bO img{width:24.6px;height:24.6px}#bNew img{width:23.8px;height:23.8px}.ic.on{background:#1f2a3d;color:var(--blue)}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--ic)}
+.ic img{width:24.2px;height:24.2px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}#bF img{width:24px;height:24px}#bO img{width:24.6px;height:24.6px}#bNew img{width:23.8px;height:23.8px}.ic.on{background:var(--icOn);color:var(--blue)}
 .ic.pl{color:var(--blue)}
 .spdb{font-size:13px;font-weight:600;color:var(--blue);min-width:40px;height:40px}
 .view{flex:1;display:none;flex-direction:column;min-height:0}.view.on{display:flex}
@@ -62,32 +66,32 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 .fig{position:relative;flex:1;min-height:0;touch-action:none}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .lbl{position:absolute;left:4px;top:4px;font:400 12.1px/14.67px "Helvetica Neue",Helvetica,Arial,sans-serif;white-space:nowrap;pointer-events:none;z-index:2}
-.lbl{-webkit-text-stroke:.2px currentColor}.lbl b{color:var(--blue);font-weight:500}.lbl span{color:#e0e0e0}
-.lbl i{display:inline-block;width:0;height:0;border-left:2.1px solid transparent;border-right:2.1px solid transparent;border-top:4.3px solid var(--blue);margin:0 3px 0 1.6px;vertical-align:1px}
-.rp{display:flex;align-items:center;justify-content:space-around;height:52px;background:#1c1c1e;border-radius:14px}
-.rp button{width:25%;height:52px;display:grid;place-items:center;color:#e5e5ea}.rp svg{width:15px;height:15px}.rp .pl{color:var(--blue)}.rp .pl svg{width:18px;height:18px}
+.lbl{-webkit-text-stroke:.2px currentColor}.lbl b{color:var(--sym);font-weight:500}.lbl span{color:var(--lbl)}
+.lbl i{display:inline-block;width:0;height:0;border-left:2.1px solid transparent;border-right:2.1px solid transparent;border-top:4.3px solid var(--sym);margin:0 3px 0 1.6px;vertical-align:1px}
+.rp{display:flex;align-items:center;justify-content:space-around;height:52px;background:var(--card);border-radius:14px}
+.rp button{width:25%;height:52px;display:grid;place-items:center;color:var(--ic)}.rp svg{width:15px;height:15px}.rp .pl{color:var(--blue)}.rp .pl svg{width:18px;height:18px}
 .rp .spd{font-size:12px;font-weight:600;color:var(--blue);width:34px}
-.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#2c2c2ef0;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--toast);color:var(--toastInk);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
-.oc{display:grid;grid-template-columns:30% 40% 30%;box-sizing:content-box;height:40px;margin:0;flex:none;background:#000;border-top:1px solid #3A3A3C;border-bottom:1px solid #3A3A3C}.oc.off{display:none}
+.oc{display:grid;grid-template-columns:30% 40% 30%;box-sizing:content-box;height:40px;margin:0;flex:none;background:var(--bg);border-top:1px solid var(--oc);border-bottom:1px solid var(--oc)}.oc.off{display:none}
 .oc .s,.oc .b{position:relative;display:block;padding:0;color:#fff;background:#F0412F;line-height:1;overflow:hidden}
 .oc .up{background:#3D85F6}
 .oc small{position:absolute;left:6px;top:5px;font:400 10.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;opacity:1}
 .oc .px{position:absolute;left:0;right:0;bottom:2px;text-align:center;white-space:nowrap;font-family:"HelveticaNeue-CondensedBold","Helvetica Neue","Roboto Condensed",sans-serif;font-stretch:condensed;font-weight:700;font-size:16px;line-height:1;margin:0;padding:0}
 .oc .px big{font-size:26px;letter-spacing:-.2px;line-height:1}
 .oc .px sup{font-size:13px;line-height:1;vertical-align:top;position:relative;top:1px;margin-left:1px}
-.lt{display:flex;align-items:center;justify-content:space-between;padding:0 5px;background:#000}
-.lt button{width:40px;height:40px;display:grid;place-items:center;color:#fff}.lt button svg{width:15px;height:15px}
-.lt input{width:72px;min-height:32px;padding:0;border:0;background:none;text-align:center;font:500 15px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;color:#fff}
+.lt{display:flex;align-items:center;justify-content:space-between;padding:0 5px;background:var(--bg)}
+.lt button{width:40px;height:40px;display:grid;place-items:center;color:var(--lotInk)}.lt button svg{width:15px;height:15px}
+.lt input{width:72px;min-height:32px;padding:0;border:0;background:none;text-align:center;font:500 15px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;color:var(--lotInk)}
 .tabs{flex:none;padding:0 0 max(8px,calc(env(safe-area-inset-bottom) - 13px));display:flex;justify-content:center}
-.tabs nav{display:grid;grid-template-columns:repeat(5,76.4px);justify-content:center;align-items:center;width:397px;height:61px;padding:0;border-radius:32px;background:#262626;border:1px solid #444;box-shadow:0 6px 20px rgba(0,0,0,.6)}
-.tabs button{position:relative;isolation:isolate;width:76.4px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 9.8px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;letter-spacing:0;color:#fff}
+.tabs nav{display:grid;grid-template-columns:repeat(5,76.4px);justify-content:center;align-items:center;width:397px;height:61px;padding:0;border-radius:32px;background:var(--navBg);border:1px solid var(--navBr);box-shadow:0 6px 20px var(--navSh)}
+.tabs button{position:relative;isolation:isolate;width:76.4px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 9.8px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;letter-spacing:0;color:var(--navInk)}
 .tabs button svg{width:24px;height:24px;overflow:visible}
-.tabs button.on{color:#4a80ee}.tabs button.on::before{content:"";position:absolute;inset:0 -3.8px;border-radius:27px;background:#0d0d0d;z-index:-1}
+.tabs button.on{color:var(--navOn)}.tabs button.on::before{content:"";position:absolute;inset:0 -3.8px;border-radius:27px;background:var(--navPill);z-index:-1}
 </style>
 <section class="view on" id="v-chart">
  <div class="fig" id="fig"><canvas id="cv"></canvas>
-  <div class="lbl"><b id="lSym"></b> <i></i> <span id="lTf"></span><span id="lOhlc"></span><br><span id="lDesc" style="color:#d1d1d6"></span></div>
+  <div class="lbl"><b id="lSym"></b> <i></i> <span id="lTf"></span><span id="lOhlc"></span><br><span id="lDesc" style="color:var(--desc)"></span></div>
   <div class="toast" id="toast"></div>
  </div>
  <div class="oc" id="oc">
@@ -100,7 +104,7 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 <style>
 .page{flex:1;overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:6px 0 12px;border-bottom:1px solid var(--ln)}
-.kv span{text-align:right;color:#d1d1d6}.kv b{font-weight:600;text-align:right;white-space:nowrap}
+.kv span{text-align:right;color:var(--ink2)}.kv b{font-weight:600;text-align:right;white-space:nowrap}
 .sec{font-size:13px;color:var(--mut);margin:14px 0 4px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--ln);width:100%;text-align:left}
 .it .n{font-weight:600}.it .n em{font-style:normal;font-weight:400}
@@ -118,10 +122,10 @@ input{background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:
 .set{display:grid;gap:12px;padding-top:6px}
 .set label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.btn{min-height:46px;border-radius:12px;background:#2c2c2e;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
+.btn{min-height:46px;border-radius:12px;background:var(--btn);font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
 .btn.p{background:var(--blue);color:#fff}
-.set p{margin:0;font-size:14px;color:#c7c7cc}.set .hint{font-size:13px;color:var(--mut)}
-code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.set p{margin:0;font-size:14px;color:var(--ink3)}.set .hint{font-size:13px;color:var(--mut)}
+code{background:var(--btn);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 </style>
 <style>.zb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 8px}.zb .btn{padding:0 4px;font-size:14px;min-height:42px}.zb .btn:disabled{opacity:.35}</style>
 <section class="view" id="v-settings"><div class="page"><div class="set">
@@ -133,7 +137,7 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
    <button id="bSpd" aria-label="Kecepatan" class="spd">4x</button>
   </div>
 <div class="zb" id="zb"><button class="btn" id="zc1">Close all zona 1</button><button class="btn" id="zc2">Close all zona 2</button><button class="btn" id="zc3">Close all zona 3</button><button class="btn" id="zc4">Close all zona 4</button><button class="btn" id="zc5">Close all zona 5</button></div>
-<div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:#000"></div>
+<div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:var(--bg)"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
  <p id="msg">Sekarang memakai <b>data contoh acak</b>, bukan harga asli. Unggah CSV dari MT5 PC untuk data sungguhan.</p>
  <div class="g2"><label class="btn p" style="cursor:pointer">Unggah CSV MT5<input type="file" id="file" accept=".csv,.txt" hidden></label><button class="btn" id="demo">Data contoh</button></div>
@@ -156,11 +160,12 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  </div>
  <div class="g2"><label>Leverage 1:<input id="lev" inputmode="numeric" value="500"></label><label>Lot minimum<input id="lmin" inputmode="decimal" value="0.01"></label></div>
  <div class="g2">
-  <label>Warna candle<select id="scheme" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="wb">Putih naik / Biru turun</option><option value="bm">Biru naik / Merah-ungu turun</option><option value="tr">Teal naik / Merah turun</option></select></label>
-  <label>Hitung mundur candle<select id="cdn" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Sembunyikan</option><option value="1" selected>Tampilkan</option></select></label>
+  <label>Tema<select id="theme" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="dark">Gelap</option><option value="light">Terang</option></select></label>
+<label>Warna candle<select id="scheme" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="wb">Putih naik / Biru turun</option><option value="bm">Biru naik / Merah-ungu turun</option><option value="tr">Teal naik / Merah turun</option></select></label>
+  <label>Hitung mundur candle<select id="cdn" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Sembunyikan</option><option value="1" selected>Tampilkan</option></select></label>
  </div>
  <div class="g2">
-  <label>Zona abu-abu (kotak)<select id="azMode" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="auto">Langsung entry otomatis</option><option value="ask">Tanya dulu (form)</option></select></label>
+  <label>Zona abu-abu (kotak)<select id="azMode" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="auto">Langsung entry otomatis</option><option value="ask">Tanya dulu (form)</option></select></label>
   <label>Jumlah entry per zona<input id="azN" inputmode="numeric" value="4"></label>
  </div>
  <div class="g2">
@@ -173,12 +178,12 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <div class="g2"><label>TP BUY kotak abu 3<input id="tpB3" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 3<input id="tpS3" inputmode="decimal" value="0"></label></div>
  <p class="hint">Kotak dihitung berurutan sejak kotak pertama digambar (hapus kotak atau mulai ulang = hitung dari 1 lagi). Satu harga TP berlaku untuk semua entry di kotak itu. BUY harus di atas kotak, SELL di bawah kotak.</p>
  <div class="g2">
-  <label>Suara saat entry<select id="snd" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Tuk 1</option><option value="1">Tuk 2</option><option value="2">Tuk 3</option><option value="3">Tuk 4</option><option value="-1">Mati</option></select></label>
-  <label>Volume suara<input id="vol" type="range" min="0" max="200" value="100" style="padding:0;border:0;background:none;accent-color:#3b82f6"></label>
+  <label>Suara saat entry<select id="snd" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Tuk 1</option><option value="1">Tuk 2</option><option value="2">Tuk 3</option><option value="3">Tuk 4</option><option value="-1">Mati</option></select></label>
+  <label>Volume suara<input id="vol" type="range" min="0" max="200" value="100" style="padding:0;border:0;background:none;accent-color:var(--blue)"></label>
  </div>
  <button class="btn" id="sndTest">Coba suara</button>
  <div class="g2">
-  <label>Info OHLC + tick di label<select id="ohlcOn" style="background:#1c1c1e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="1">Tampilkan</option><option value="0">Sembunyikan</option></select></label><span></span>
+  <label>Info OHLC + tick di label<select id="ohlcOn" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="1">Tampilkan</option><option value="0">Sembunyikan</option></select></label><span></span>
  </div>
 <div class="sec">Sinkron antar perangkat (Mac dan HP)</div>
  <div class="g2"><button class="btn p" id="syHost">Buat kode (perangkat utama)</button><button class="btn" id="syOff">Putuskan</button></div>
@@ -186,25 +191,25 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <p class="hint" id="syMsg">Belum tersambung. Di satu perangkat tekan Buat kode, lalu ketik kode itu di perangkat lain. Setelah tersambung, pengaturan, CSV, posisi replay, dan trade ikut berubah di kedua perangkat secara langsung.</p>
   <button class="btn p" id="apply">Mulai ulang replay</button>
  <button class="btn" id="clrObj">Hapus semua kotak gambar</button>
- <p class="hint"><b style="color:#e5e5ea">Ambil data dari MT5 PC:</b> View → Symbols (Ctrl+U) → tab Bars → pilih simbol Anda + timeframe (M1/M5/dst.) + rentang tanggal → Request → Export Bars → simpan .csv → unggah di sini. Format dibaca: <code>&lt;DATE&gt; &lt;TIME&gt; &lt;OPEN&gt; &lt;HIGH&gt; &lt;LOW&gt; &lt;CLOSE&gt;</code>, tanggal <code>2025.11.13</code>. PPI 08:30 New York biasanya tercatat 15:30 (broker GMT+2) atau 16:30 (GMT+3).</p>
- <p class="hint"><b style="color:#e5e5ea">Kontrol (kapsul di atas chart):</b> ⏮ mundur 1 candle (trade setelah titik itu ikut dibatalkan), ▶ putar/jeda, ⏭ maju 1 candle, <b>4x</b> ganti kecepatan (4x = sekitar 1,4 detik per candle M5, seperti di video). Ikon merah-biru kanan atas menampilkan/menyembunyikan panel one-click. Geser chart dengan 1 jari, cubit (2 jari) untuk zoom candle, tarik naik-turun di skala harga kanan untuk zoom vertikal, ketuk 2x skala harga untuk reset. Ikon kotak untuk menggambar zona: zona di atas harga diisi SELL, zona di bawah harga diisi BUY, tersebar rata dari tepi yang dekat ke tepi yang jauh (jumlah, TP dan SL diatur di Settings, lot dari panel SELL/BUY). Entry terjadi otomatis begitu harga menyentuh tiap level. Ikon ⊞ lalu ketuk chart untuk pending order di harga mana saja (bisa bertingkat beberapa entry). Ikon + untuk crosshair. Ketuk posisi di tab Trade untuk tutup atau pasang SL/TP. Spread di sini tetap, padahal saat berita asli bisa melebar.</p>
+ <p class="hint"><b style="color:var(--hintB)">Ambil data dari MT5 PC:</b> View → Symbols (Ctrl+U) → tab Bars → pilih simbol Anda + timeframe (M1/M5/dst.) + rentang tanggal → Request → Export Bars → simpan .csv → unggah di sini. Format dibaca: <code>&lt;DATE&gt; &lt;TIME&gt; &lt;OPEN&gt; &lt;HIGH&gt; &lt;LOW&gt; &lt;CLOSE&gt;</code>, tanggal <code>2025.11.13</code>. PPI 08:30 New York biasanya tercatat 15:30 (broker GMT+2) atau 16:30 (GMT+3).</p>
+ <p class="hint"><b style="color:var(--hintB)">Kontrol (kapsul di atas chart):</b> ⏮ mundur 1 candle (trade setelah titik itu ikut dibatalkan), ▶ putar/jeda, ⏭ maju 1 candle, <b>4x</b> ganti kecepatan (4x = sekitar 1,4 detik per candle M5, seperti di video). Ikon merah-biru kanan atas menampilkan/menyembunyikan panel one-click. Geser chart dengan 1 jari, cubit (2 jari) untuk zoom candle, tarik naik-turun di skala harga kanan untuk zoom vertikal, ketuk 2x skala harga untuk reset. Ikon kotak untuk menggambar zona: zona di atas harga diisi SELL, zona di bawah harga diisi BUY, tersebar rata dari tepi yang dekat ke tepi yang jauh (jumlah, TP dan SL diatur di Settings, lot dari panel SELL/BUY). Entry terjadi otomatis begitu harga menyentuh tiap level. Ikon ⊞ lalu ketuk chart untuk pending order di harga mana saja (bisa bertingkat beberapa entry). Ikon + untuk crosshair. Ketuk posisi di tab Trade untuk tutup atau pasang SL/TP. Spread di sini tetap, padahal saat berita asli bisa melebar.</p>
 </div></div></section>
 
 <style>
-.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{position:fixed;inset:0;background:var(--sheetBg);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.sheet .in{background:#1c1c1e;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.sheet .in{background:var(--sheetIn);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .sheet h3{margin:0;font-size:17px}
 </style>
 <style>
 /* sheet order gaya MT5: baris daftar, label kiri, nilai kanan */
-.sheet{background:#000a}
-.sheet .in{background:#000;border-top:1px solid #2c2c2e;padding:6px 16px calc(14px + env(safe-area-inset-bottom));gap:0}
+.sheet{background:var(--sheetBg2)}
+.sheet .in{background:var(--sheetIn2);border-top:1px solid var(--sheetLn);padding:6px 16px calc(14px + env(safe-area-inset-bottom));gap:0}
 .sheet h3{text-align:center;font:600 17px/44px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;margin:0}
-.sheet .hint,#qInfo{text-align:center;font-size:13px!important;color:#8e8e93!important;padding:0 0 8px}
+.sheet .hint,#qInfo{text-align:center;font-size:13px!important;color:var(--qInfo)!important;padding:0 0 8px}
 .sheet .g2{display:grid;grid-template-columns:1fr;gap:0}
-.sheet label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;height:48px;border-top:1px solid #2c2c2e;font-size:16px!important;color:#fff!important}
-.sheet label input,.sheet label select{width:48%!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;text-align:right;text-align-last:right;font-size:16px!important;color:#8e8e93!important;-webkit-appearance:none;appearance:none}
+.sheet label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;height:48px;border-top:1px solid var(--sheetLn);font-size:16px!important;color:var(--strong)!important}
+.sheet label input,.sheet label select{width:48%!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;text-align:right;text-align-last:right;font-size:16px!important;color:var(--qInfo)!important;-webkit-appearance:none;appearance:none}
 .sheet .btn{height:46px;min-height:46px;margin-top:10px;border-radius:12px;font-size:16px;font-weight:600}
 .seg{gap:10px;padding:6px 0 10px}.seg button{min-height:44px;border-radius:12px}
 </style>
@@ -216,17 +221,17 @@ code{background:#2c2c2e;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
  <button class="btn" id="shX">Batal</button>
 </div></div>
 
-<style>.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:46px;border-radius:12px;background:#2c2c2e;font-weight:600}
+<style>.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:46px;border-radius:12px;background:var(--btn);font-weight:600}
 .seg #qBuy.on{background:var(--blue);color:#fff}.seg #qSell.on{background:var(--dn);color:#fff}
 .sheet label{display:grid;gap:5px;font-size:13px;color:var(--mut)}.ord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}
-.ord button{grid-row:span 2;min-height:36px;padding:0 12px;border-radius:10px;background:#2c2c2e;font-size:14px}</style>
+.ord button{grid-row:span 2;min-height:36px;padding:0 12px;border-radius:10px;background:var(--btn);font-size:14px}</style>
 <div class="sheet" id="pend"><div class="in">
  <h3>Pending order</h3>
  <div class="seg"><button id="qBuy">Buy</button><button id="qSell" class="on">Sell</button></div>
- <div id="qInfo" style="font-size:14px;color:#c7c7cc"></div>
+ <div id="qInfo" style="font-size:14px;color:var(--ink3)"></div>
  <div class="g2"><label>Harga entry<input id="qPx" inputmode="decimal"></label><label>Lot<input id="qLot" inputmode="decimal" value="0.20"></label></div>
  <div class="g2"><label>Stop Loss<input id="qSL" inputmode="decimal"></label><label>Take Profit<input id="qTP" inputmode="decimal"></label></div>
- <div class="g2"><label>Sebaran entry<select id="qZ" style="background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="zone">Rata di dalam zona</option><option value="fix">Jarak tetap (kolom kanan)</option></select></label><span></span></div>
+ <div class="g2"><label>Sebaran entry<select id="qZ" style="background:var(--btn);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="zone">Rata di dalam zona</option><option value="fix">Jarak tetap (kolom kanan)</option></select></label><span></span></div>
  <div class="g2"><label>Jumlah entry<input id="qN" inputmode="numeric" value="1"></label><label>Jarak antar entry<input id="qD" inputmode="decimal" value="2.00"></label></div>
  <button class="btn p" id="qOk">Pasang order</button>
  <button class="btn" id="qX">Batal</button>
@@ -496,10 +501,13 @@ function ohlc(){const el=$('lOhlc');if(!el)return;if($('ohlcOn').value!=='1'||!l
 function fitLbl(){const lb=document.querySelector('.lbl');if(!lb)return;lb.style.fontSize='';lb.style.maxWidth='';lb.style.overflow='';const av=Math.max(60,fig.clientWidth-axW-8),tg=Math.max(60,av-48);let w=lb.scrollWidth;if(w>tg){let fs=12.1*tg/w;lb.style.fontSize=Math.max(8.5,fs).toFixed(2)+'px';for(let k=0;k<6&&lb.scrollWidth>tg&&fs>8.5;k++){fs-=.3;lb.style.fontSize=Math.max(8.5,fs).toFixed(2)+'px'}if(lb.scrollWidth>av){lb.style.maxWidth=av+'px';lb.style.overflow='hidden';lb.style.textOverflow='ellipsis'}}}
 function tx(t,x,y){const s=ctx.strokeStyle,lw=ctx.lineWidth,ld=ctx.getLineDash();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.22;ctx.setLineDash([]);ctx.fillText(t,x,y);ctx.strokeText(t,x,y);ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.setLineDash(ld)}
 let fontOK=false,axW=68,axRe=false;
+const PAL={dark:{bg:'#000',frame:'#48484A',axTx:'#e0e0e0',axTick:'#5a5a5e',tri:'#4a4a4e',corner:'#000',dots:'#e0e0e0',tagBg:'#000',bidTx:'#000',askLine:'#FFFFFF',askBg:'#fff',askTx:'#000',zLine:'#FFFFFF',zTagBg:'#fff',zTagTx:'#000',xhBg:'#3a3a3c',xhTx:'#fff',cdTx:'rgba(0,0,0,.62)',grid:null,wb:null},
+ light:{bg:'#FFFFFF',frame:'#D0D0D0',axTx:'#333333',axTick:'#D0D0D0',tri:'#8e8e93',corner:'#FFFFFF',dots:'#333333',tagBg:'#FFFFFF',bidTx:'#FFFFFF',askLine:'#26A69A',askBg:'#26A69A',askTx:'#FFFFFF',zLine:'#8e8e93',zTagBg:'#8e8e93',zTagTx:'#FFFFFF',xhBg:'#E3E3E6',xhTx:'#222222',cdTx:'rgba(255,255,255,.85)',grid:'#E6E6E6',wb:{up:'#26A69A',dn:'#EF5350',line:'#EF5350',tag:'#EF5350'}}};
+let theme=document.documentElement.dataset.theme==='light'?'light':'dark';
 function draw(){if(!fontOK)return;ohlc();
   const dpr=devicePixelRatio||1,W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const P=PAL[theme];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);
   const AX=axW,BT=22,cW=W-AX,cH=H-BT,n=Math.max(5,Math.floor(cW/cw));
   if(follow)endIdx=ci+(fOff!=null?fOff:Math.max(3,Math.round(n*.14)));
   endIdx=Math.min(Math.max(endIdx,from+5),ci+n-3);
@@ -514,22 +522,22 @@ function draw(){if(!fontOK)return;ohlc();
    const need=Math.min(Math.max(Math.ceil(mw+13),46),Math.floor(W*.55));
    if(!axRe&&Math.abs(need-AX)>.5){axW=need;axRe=true;try{draw()}finally{axRe=false}return}}
   G={y,x,iv,ix,cW,cH};
-  const SCH={wb:{up:'#2F5BFF',dn:'#FFFFFF',line:'#F0412F',tag:'#F0412F'},bm:{up:'#2f93dd',dn:'#b8285a',line:'#d1d1d6',tag:'#5f6368'},tr:{up:'#4fb69b',dn:'#e5675e',line:'#c7c7cc',tag:'#5fc2a6'}},SC=SCH[$('scheme').value]||SCH.wb;
+  const SCH={wb:{up:'#2F5BFF',dn:'#FFFFFF',line:'#F0412F',tag:'#F0412F'},bm:{up:'#2f93dd',dn:'#b8285a',line:'#d1d1d6',tag:'#5f6368'},tr:{up:'#4fb69b',dn:'#e5675e',line:'#c7c7cc',tag:'#5fc2a6'}},SC=(P.wb&&(!$('scheme').value||$('scheme').value==='wb'))?P.wb:(SCH[$('scheme').value]||SCH.wb);
   const F='500 11.8px "Roboto", Arial, sans-serif',FA=F,FT='500 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif';const LS=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};ctx.font=F;
   // frame
-  ctx.strokeStyle='#48484A';ctx.lineWidth=.7;ctx.strokeRect(.35,.35,cW,cH);ctx.lineWidth=1;
+  ctx.strokeStyle=P.frame;ctx.lineWidth=.7;ctx.strokeRect(.35,.35,cW,cH);ctx.lineWidth=1;
   // price scale: 17 evenly spaced labels like MT5
-  ctx.font=FA;LS('.8px');ctx.fillStyle='#e0e0e0';ctx.textBaseline='middle';const rows=Math.max(6,Math.min(17,Math.floor(cH/20)));
-  for(let k=1;k<rows;k++){const yy=Math.round(k*cH/rows)+.5;ctx.save();ctx.strokeStyle='#5a5a5e';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(cW+1,yy);ctx.lineTo(cW+4.3,yy);ctx.stroke();ctx.restore();tx(fp(iv(yy)),cW+5.7,yy)}
+  ctx.font=FA;LS('.8px');ctx.fillStyle=P.axTx;ctx.textBaseline='middle';const rows=Math.max(6,Math.min(17,Math.floor(cH/20)));
+  for(let k=1;k<rows;k++){const yy=Math.round(k*cH/rows)+.5;ctx.save();if(P.grid){ctx.strokeStyle=P.grid;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.setLineDash([])}ctx.strokeStyle=P.axTick;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(cW+1,yy);ctx.lineTo(cW+4.3,yy);ctx.stroke();ctx.restore();tx(fp(iv(yy)),cW+5.7,yy)}
   // time scale
-  ctx.font='500 10px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('.5px');ctx.textBaseline='top';ctx.strokeStyle='#5a5a5e';const every=Math.max(1,Math.ceil(84/cw));
-  for(let i=Math.max(from,s);i<=endIdx;i++)if(i%every===0){const xx=Math.round(x(i))+.5;if(xx>=0&&xx<W-78){const bt=i<ci?bars[i].t:live.t+(i-ci)*tfMs;ctx.beginPath();ctx.moveTo(xx,cH+1.2);ctx.lineTo(xx,cH+4.6);ctx.stroke();ctx.fillStyle='#e0e0e0';tx(tAx(bt),xx+6,cH+(BT-10.8)/2+.5)}}
-  {const tx=Math.round(x(ci))+.5;if(tx>6&&tx<cW-6){ctx.fillStyle='#4a4a4e';ctx.beginPath();ctx.moveTo(tx-4.75,cH);ctx.lineTo(tx+4.75,cH);ctx.lineTo(tx,cH-7.2);ctx.fill();ctx.fillStyle='#f2f2f7'}}
-  ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillRect(cW+1,cH-22,AX-1,22);ctx.fillStyle='#e0e0e0';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cW+AX/2-6+k*6,cH-11,1.7,0,7);ctx.fill()}ctx.font=F;
+  ctx.font='500 10px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('.5px');ctx.textBaseline='top';ctx.strokeStyle=P.axTick;const every=Math.max(1,Math.ceil(84/cw));
+  for(let i=Math.max(from,s);i<=endIdx;i++)if(i%every===0){const xx=Math.round(x(i))+.5;if(xx>=0&&xx<W-78){const bt=i<ci?bars[i].t:live.t+(i-ci)*tfMs;if(P.grid){ctx.save();ctx.strokeStyle=P.grid;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,cH);ctx.stroke();ctx.restore()}ctx.beginPath();ctx.moveTo(xx,cH+1.2);ctx.lineTo(xx,cH+4.6);ctx.stroke();ctx.fillStyle=P.axTx;tx(tAx(bt),xx+6,cH+(BT-10.8)/2+.5)}}
+  {const tx=Math.round(x(ci))+.5;if(tx>6&&tx<cW-6){ctx.fillStyle=P.tri;ctx.beginPath();ctx.moveTo(tx-4.75,cH);ctx.lineTo(tx+4.75,cH);ctx.lineTo(tx,cH-7.2);ctx.fill();ctx.fillStyle='#f2f2f7'}}
+  ctx.textAlign='left';ctx.fillStyle=P.corner;ctx.fillRect(cW+1,cH-22,AX-1,22);ctx.fillStyle=P.dots;for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cW+AX/2-6+k*6,cH-11,1.7,0,7);ctx.fill()}ctx.font=F;
   // rectangles (drawn objects)
   ctx.save();ctx.beginPath();ctx.rect(0,0,cW,cH);ctx.clip();
   for(const r of rects){const x1=x(r.i1)-cw/2,x2=x(r.i2)+cw/2,y1=y(r.p1),y2=y(r.p2);ctx.fillStyle='rgba(216,216,220,.92)';ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
-    ctx.strokeStyle='#FFFFFF';ctx.lineWidth=1;ctx.setLineDash([]);for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke()}}
+    ctx.strokeStyle=P.zLine;ctx.lineWidth=1;ctx.setLineDash([]);for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke()}}
   // candles
   const bw=Math.max(1,Math.round(cw*.62));
   for(const[i,b]of vis){const xx=Math.round(x(i)),col=b.c>=b.o?SC.up:SC.dn;ctx.fillStyle=col;
@@ -551,19 +559,19 @@ function draw(){if(!fontOK)return;ohlc();
     ctx.fillStyle=c;tx(o.type.toUpperCase()+' '+(+o.lot.toFixed(2))+' at '+fp(o.price),4,LY(yy));tags.push([yy,c,o.price])}
   ctx.setLineDash([]);LS('0px');ctx.restore();
   // bid line
-  const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle='#FFFFFF';ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
+  const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle=P.askLine;ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
-  ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle='#000';ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,AX-5,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
-  LS('.8px');for(const r of rects)for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;if(yy>0&&yy<cH){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.fillStyle='#000';tx(fp(pv),cW+6,yy)}}LS('0px');
+  ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle=P.tagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,AX-5,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
+  LS('.8px');for(const r of rects)for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;if(yy>0&&yy<cH){ctx.fillStyle=P.zTagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.fillStyle=P.zTagTx;tx(fp(pv),cW+6,yy)}}LS('0px');
   const rem=Math.max(0,Math.round((1-cprog)*tfMs/1000));
-  LS('.8px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle='#fff';ctx.fillRect(cW+2.5,ay-7,AX-4,14);ctx.fillStyle='#000';tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,AX-4,cd?32:14);ctx.fillStyle='#000';tx(fp(bid()),cW+6,by);
-  if(cd){ctx.fillStyle='rgba(0,0,0,.62)';tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+6,by+17)}
+  LS('.8px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle=P.askBg;ctx.fillRect(cW+2.5,ay-7,AX-4,14);ctx.fillStyle=P.askTx;tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,AX-4,cd?32:14);ctx.fillStyle=P.bidTx;tx(fp(bid()),cW+6,by);
+  if(cd){ctx.fillStyle=P.cdTx;tx(rem>=3600?Math.floor(rem/3600)+':'+pad(Math.floor(rem%3600/60))+':'+pad(rem%60):pad(Math.floor(rem/60))+':'+pad(rem%60),cW+6,by+17)}
   LS('0px');
   // crosshair
   if(mode==='x'&&xh){ctx.strokeStyle='#8e8e93';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,xh.y+.5);ctx.lineTo(cW,xh.y+.5);ctx.moveTo(xh.x+.5,0);ctx.lineTo(xh.x+.5,cH);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#3a3a3c';ctx.fillRect(cW+1,xh.y-8,AX-1,16);ctx.fillStyle='#fff';tx(fp(iv(xh.y)),cW+5,xh.y);
-    const i=Math.round(ix(xh.x)),b=bars[Math.min(Math.max(i,from),ci)];if(b){ctx.textAlign='center';ctx.textBaseline='top';const tw=ctx.measureText(tAx(b.t)).width+10;ctx.fillStyle='#3a3a3c';ctx.fillRect(xh.x-tw/2,cH+2,tw,18);ctx.fillStyle='#fff';tx(tAx(b.t),xh.x,cH+5);ctx.textAlign='left'}}
+    ctx.fillStyle=P.xhBg;ctx.fillRect(cW+1,xh.y-8,AX-1,16);ctx.fillStyle=P.xhTx;tx(fp(iv(xh.y)),cW+5,xh.y);
+    const i=Math.round(ix(xh.x)),b=bars[Math.min(Math.max(i,from),ci)];if(b){ctx.textAlign='center';ctx.textBaseline='top';const tw=ctx.measureText(tAx(b.t)).width+10;ctx.fillStyle=P.xhBg;ctx.fillRect(xh.x-tw/2,cH+2,tw,18);ctx.fillStyle=P.xhTx;tx(tAx(b.t),xh.x,cH+5);ctx.textAlign='left'}}
 }
 
 /* ---------- events ---------- */
@@ -594,6 +602,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.d
   $('chartIcons').style.visibility=$('chartIcons2').style.visibility=(view==='chart'||view==='settings')?'visible':'hidden';
   $('ttl').textContent=(view==='chart')?$('lTf').textContent:b.textContent.trim();render()};
 $('scheme').onchange=$('cdn').onchange=$('ohlcOn').onchange=()=>draw();
+$('theme').value=theme;$('theme').onchange=()=>{theme=$('theme').value==='light'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('mt5sim_theme',theme)}catch(e){}draw()};
 $('sndTest').onclick=tuk;
 $('snd').onchange=()=>{try{localStorage.setItem('mt5sim_snd',$('snd').value)}catch(e){}tuk()};$('vol').oninput=()=>{setVol();try{localStorage.setItem('mt5sim_vol',$('vol').value)}catch(e){}};
 try{const a=localStorage.getItem('mt5sim_snd'),v=localStorage.getItem('mt5sim_vol');if(a!==null)$('snd').value=a;if(v!==null)$('vol').value=v}catch(e){}
@@ -629,7 +638,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
 const ro=new ResizeObserver(draw);ro.observe(fig);
 /* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
 const SYNC={tx:0,rx:0,err:'',pe:0,peer:null,conn:null,role:'',code:'',ready:false,applying:false,sent:{},t:0,lastHeavy:0,mid:0,asm:{},tries:0,want:false};
-const NOSYNC=/^(file|snd|vol|syncCode|q[A-Z]|sh[A-Z])/;
+const NOSYNC=/^(file|snd|vol|syncCode|theme|q[A-Z]|sh[A-Z])/;
 const syEls=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>e.type!=='file'&&!NOSYNC.test(e.id));
 const syGetSet=()=>{const o={};for(const e of syEls())o[e.id]=e.value;return o};
 const syLight=()=>({cp:+cprog.toFixed(4),ci,tk,pl:playing?1:0,sp:spdI,cw:+cw.toFixed(3),fo:follow?1:0,fx:fOff,ei:follow?0:endIdx,vs:+vScale.toFixed(3),ld:lastDir});
