@@ -432,7 +432,7 @@ function zoneEntry(side,lo,hi,lot,n,tpD,slD,no,a,b){
   let lt=0;if(no>=1&&no<=3){lt=num((side==='sell'?'tpS':'tpB')+no)||0;if(lt>0&&(side==='sell'?lt>=lo:lt<=hi)){toast('TP kotak abu '+no+' ada di sisi yang salah, diabaikan');lt=0}}
   const wait=side==='sell'?bid()>=lo:ask()<=hi;
   for(const p of ps){const o={id:seq++,type:side+' limit',price:p,lot,sl,hidden:true,zn:no,wait,lo,hi,a,b,tpD:lt>0?0:tpD,tp:lt>0?lt:tpD>0?+(side==='sell'?p-tpD:p+tpD).toFixed(digits):null};pend.push(o);zoneLog.push({...o})}
-  render();toast('Zona '+(no||'')+': '+ps.length+' entry '+side.toUpperCase()+(wait?' menunggu candle keluar lalu menyentuh kotak':' menunggu candle menyentuh kotak'))}
+  render()}
 function zoneDrawn(lo,hi,a,b){
   const no=++zoneNo,side=lo>bid()?'sell':hi<bid()?'buy':(lastDir>0?'sell':'buy');
   if($('azMode').value==='auto'){const lot=Math.round((num('lot')||0)*100)/100;if(lot>0)zoneEntry(side,lo,hi,lot,parseInt($('azN').value)||4,num('azTP')||0,num('azSL')||0,no,a,b);return}
