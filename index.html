@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("mt5sim_theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{if(!localStorage.getItem("mt5sim_theme_v2")){localStorage.setItem("mt5sim_theme","dark");localStorage.setItem("mt5sim_theme_v2","1")}document.documentElement.dataset.theme=localStorage.getItem("mt5sim_theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="MT5 Replay"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><title>Simulator replay MT5</title>
 <meta name="claude:search" content="Simulator replay candle yang meniru tampilan MetaTrader 5 versi HP: chart hitam, label harga hijau, garis posisi BUY/SELL dengan profit, panel one-click SELL-lot-BUY dan tab Quotes, Chart, Trade, History, Settings. Unggah CSV candle dari MT5 PC, pilih jam mulai seperti rilis PPI, lalu putar candle dengan cepat dan buka atau tutup posisi seperti trading sungguhan.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
