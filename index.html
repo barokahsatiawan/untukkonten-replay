@@ -392,7 +392,7 @@ function buildPath(b,n){
 }
 function genTimes(n){const d=new Array(n);let s=0;for(let i=0;i<n;i++){let e=-Math.log(1-Math.random());if(Math.random()<.22)e*=.12;e=Math.min(e,4);d[i]=e;s+=e}
   const out=new Array(n);let c=0;for(let i=0;i<n;i++){c+=d[i];out[i]=c/s}out[n-1]=1;return out}
-function startCandle(){const b=bars[ci];path=buildPath(b,Math.min(6000,Math.max(b.tv||0,num('tpc')||600,Math.round(tfMs/150))));tt=genTimes(path.length);tk=0;acc=0;cprog=0;live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o}}
+function startCandle(){const b=bars[ci];const au=tfMs/500,tp=num('tpc'),nt=tp>0?tp:Math.min(au*1.5,Math.max(au*.5,b.tv>0?b.tv:au));path=buildPath(b,Math.min(6000,nt));tt=genTimes(path.length);tk=0;acc=0;cprog=0;live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o}}
 const cl=a=>a.map(o=>({...o}));
 function openCandle(){startCandle();snaps.push({ci,balance,seq,positions:cl(positions),pend:cl(pend),history:cl(history),tx:cl(txns)})}
 function back(){pause();if(!snaps.length)return;
