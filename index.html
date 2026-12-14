@@ -734,8 +734,8 @@ function quoteView(){
 function qposView(){const el=$('qpos');if(!el)return;
   el.innerHTML=positions.length?positions.map(p=>{const v=pl(p);return `<button class="it" data-qp="${p.id}"><span class="n">${esc($('lSym').textContent)}, <em class="${p.side==='buy'?'bl':'rd'}">${p.side} ${p.lot.toFixed(2)}</em></span><span class="v ${v<0?'neg':'pos'}">${money(v)}</span><span class="p">${fp(p.open)} → ${fp(p.side==='buy'?bid():ask())} · S/L ${p.sl!=null?fp(p.sl):'-'} · T/P ${p.tp!=null?fp(p.tp):'-'}</span></button>`}).join(''):'<div class="empty">Belum ada posisi terbuka.</div>'}
 $('qpos').onclick=e=>{const b=e.target.closest('[data-qp]');if(b)openSheet(+b.dataset.qp)};
-$('eApply').onclick=()=>{if(!live)return;const d=num('eSL')||0,t=num('eTP')||0;let n=0;for(const p of positions){p.sl=d>0?+(p.side==='buy'?p.open-d:p.open+d).toFixed(digits):null;p.tp=t>0?+(p.side==='buy'?p.open+t:p.open-t).toFixed(digits):null;n++}toast(n?'SL/TP dipasang ke '+n+' posisi':'Belum ada posisi');render()};
-$('eClr').onclick=()=>{for(const p of positions){p.sl=null;p.tp=null}toast('SL/TP dihapus');render()};
+$('eApply').onclick=()=>{if(!live)return;const d=num('eSL')||0,t=num('eTP')||0;let n=0;for(const p of positions){p.sl=d>0?+(p.side==='buy'?p.open-d:p.open+d).toFixed(digits):null;p.tp=t>0?+(p.side==='buy'?p.open+t:p.open-t).toFixed(digits):null;n++}if(!n)toast('Belum ada posisi');render()};
+$('eClr').onclick=()=>{for(const p of positions){p.sl=null;p.tp=null}render()};
 function openSheet(id){const p=positions.find(q=>q.id===id);if(!p)return;sheetId=id;
   $('shT').textContent=$('lSym').textContent+', '+p.side+' '+p.lot.toFixed(2);$('shP').textContent='Open '+fp(p.open)+' · profit '+sg(pl(p))+' USD';
   $('shSL').value=p.sl??'';$('shTP').value=p.tp??'';$('sheet').classList.add('on')}
@@ -883,7 +883,7 @@ function sldMove(e){
   draw();return true}
 function sldEnd(e){
   const s=sld;sld=null;if(!s||!s.act)return;
-  if(e.type==='pointerup'&&s.price!=null&&!s.bad){for(const p of positions)if(s.ids.includes(p.id))p[s.k]=s.del?null:s.price;toast(s.del?s.k.toUpperCase()+' dihapus':s.k.toUpperCase()+' '+fp(s.price))}
+  if(e.type==='pointerup'&&s.price!=null&&!s.bad){for(const p of positions)if(s.ids.includes(p.id))p[s.k]=s.del?null:s.price;}
   render()}
 // touch: pan, pinch, crosshair, rectangle
 const pts=new Map();let g0=null,tap0=null;
