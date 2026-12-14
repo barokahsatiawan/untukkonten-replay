@@ -751,8 +751,8 @@ function draw(){if(!fontOK)return;ohlc();
     ctx.fillRect(xx-Math.floor(bw/2),t,bw,h)}
   // TP / SL lines
   ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
-  for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#8e8e93';tx(k,4,yy-1)}
-  if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#ea4d3c':'#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
+  for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#ea4d3c';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#ea4d3c';tx(k,4,yy-1)}
+  if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#8e8e93':'#ea4d3c';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
   // position lines
   ctx.font=F;LS('.5px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
