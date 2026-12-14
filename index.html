@@ -282,7 +282,7 @@ const tFull=t=>{const d=D(t);return d.getUTCFullYear()+'.'+pad(d.getUTCMonth()+1
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toInp=t=>{const d=D(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
 const fromInp=s=>{const m=String(s).match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):NaN};
-let toastT;const toast=s=>{const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300)};
+let toastT;const toastQuiet=/^(Close all|Kecepatan|Ketuk harga|Kotak dan entry|Mundur ke|Tutup rugi|Zona \d|Zona dihapus|\d+ pending)/;const toast=s=>{if(toastQuiet.test(String(s))||s===T('depOk')||s===T('wdOk'))return;const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300)};
 
 /* ---------- data ---------- */
 function parseCSV(txt){
