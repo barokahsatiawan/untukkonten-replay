@@ -825,6 +825,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.d
   {const fg=$('fig'),oc=$('oc'),vc=$('v-chart'),mi=$('mini');
    if(view==='quotes'){mi.append(fg,oc)}else if(fg.parentNode===mi){vc.append(fg,oc)}}
   $('chartIcons').style.visibility=$('chartIcons2').style.visibility=(view==='chart'||view==='quotes')?'visible':'hidden';
+  $('bar').style.display=(view==='trade'||view==='history')?'none':'';
   $('ttl').textContent=(view==='chart')?$('lTf').textContent:b.textContent.trim();render()};
 $('scheme').onchange=$('cdn').onchange=$('ohlcOn').onchange=()=>draw();
 $('theme').value=theme;$('theme').onchange=()=>{theme=$('theme').value==='light'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('mt5sim_theme',theme)}catch(e){}draw()};
