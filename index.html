@@ -750,7 +750,7 @@ function draw(){if(!fontOK)return;ohlc();
     const t=Math.round(y(Math.max(b.o,b.c))),h=Math.max(1,Math.round(Math.abs(y(b.o)-y(b.c))));
     ctx.fillRect(xx-Math.floor(bw/2),t,bw,h)}
   // TP / SL lines
-  ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
+  ctx.setLineDash([4,3]);ctx.textBaseline='bottom';ctx.font=F.replace(/^500 11\.8px/,'600 10.5px');
   for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#ea4d3c';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#ea4d3c';tx(k,4,yy-1)}
   if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#8e8e93':'#ea4d3c';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
   // position lines
