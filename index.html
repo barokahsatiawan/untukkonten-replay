@@ -755,7 +755,7 @@ function draw(){if(!fontOK)return;ohlc();
   endIdx=Math.min(Math.max(endIdx,from+5),ci+n-3);
   const s=Math.max(from,endIdx-n+1),vis=[];for(let i=s;i<=Math.min(ci,endIdx);i++)vis.push([i,i===ci?live:bars[i]]);
   let hi=-1e18,lo=1e18;for(const[,b]of vis){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}
-  const pd=(hi-lo)*.05||1;hi+=pd;lo-=pd;{const m=(hi+lo)/2,h=(hi-lo)/2*vScale;hi=m+h;lo=m-h}
+  const hD=hi,pd=(hi-lo)*.05||1;hi+=pd;lo-=pd;if(vScale!==1){const R0=hi-lo,f=(hi-hD)/R0,R=R0*vScale;hi=hD+f*R;lo=hi-R}
   const y=v=>(hi-v)/(hi-lo)*cH,x=i=>cW-(endIdx-i+.5)*cw,iv=yy=>hi-yy/cH*(hi-lo),ix=xx=>endIdx+.5-(cW-xx)/cw;
   {ctx.font='500 11.8px "Roboto", Arial, sans-serif';if('letterSpacing' in ctx)ctx.letterSpacing='.8px';
    const cand=[hi,lo,bid(),ask()];for(const p of positions)cand.push(p.open);for(const o of pend)if(!o.hidden)cand.push(o.price);for(const r of rects)cand.push(r.p1,r.p2);
@@ -891,7 +891,7 @@ fig.addEventListener('pointerdown',e=>{if(e.target.closest('.rp'))return;try{fig
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();g0=null;return}
   if(mode==='r'&&G.iv){const r={i1:Math.round(G.ix(e.offsetX)),p1:G.iv(e.offsetY)};r.i2=r.i1;r.p2=r.p1;rects.push(r);drawing=r;g0={rect:r};return}
   if(G.cW&&e.offsetX>G.cW){g0={vy:e.offsetY,vs:vScale};return}
-  g0={x:e.offsetX,e:endIdx}});
+  g0={x:e.offsetX,e:endIdx,y0:e.offsetY,vs:vScale,lock:''}});
 fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&Math.hypot(e.offsetX-tap0.x,e.offsetY-tap0.y)>7)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(sld&&sldMove(e))return;
   if(pts.size===2&&g0&&g0.pinch){const[a,b]=[...pts.values()];cw=Math.min(48,Math.max(1.2,g0.cw*Math.abs(a.x-b.x)/g0.pinch));draw();return}
@@ -899,6 +899,8 @@ fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&
   if(!g0)return;
   if(g0.vy!=null){vScale=Math.min(8,Math.max(.15,g0.vs*Math.exp((e.offsetY-g0.vy)/150)));draw();return}
   if(g0.rect){g0.rect.i2=Math.round(G.ix(e.offsetX));g0.rect.p2=G.iv(e.offsetY);draw();return}
+  if(!g0.lock){const ax=Math.abs(e.offsetX-g0.x),ay=Math.abs(e.offsetY-g0.y0);if(Math.max(ax,ay)<8)return;g0.lock=ay>ax*1.2?'v':'h'}
+  if(g0.lock==='v'){vScale=Math.min(8,Math.max(.15,g0.vs*Math.exp((e.offsetY-g0.y0)/150)));draw();return}
   const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;fOff=null;endIdx=g0.e-d;if(endIdx>=ci+2){follow=true;fOff=Math.min(endIdx-ci,Math.max(3,Math.floor(((G.cW||300)/cw)-3)))}draw()}});
 const up=e=>{if(sld)sldEnd(e);if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
 fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
