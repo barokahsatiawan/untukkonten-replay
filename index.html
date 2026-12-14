@@ -32,6 +32,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 :root,:root[data-theme="dark"]{--tlbar:#111113;--tlbtn:#1C1C1E;--tlsg:#2C2C2E;--tlsep:#38383A;--tlt1:#E5E5EA;--tlt2:#A1A1A6}
 :root[data-theme="light"]{--tlbar:#ECECEF;--tlbtn:#F2F2F7;--tlsg:#FFFFFF;--tlsep:#D8D8DC;--tlt1:#1c1c1e;--tlt2:#6e6e73}
 #trade,#hist,#stg{padding:0 0 20px}#trade,#hist{padding-top:8px}
+#trade,#hist,#stg{position:relative;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}#trade::after,#hist::after,#stg::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 .hc{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-stretch:condensed}.ht{font-family:-apple-system,"SF Pro Text",Inter,sans-serif;font-stretch:normal}
 .tla{display:inline-block;width:1.15em;height:.6em;margin:0 .3em;vertical-align:.05em}
 .tlh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 20px 12px}
