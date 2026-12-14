@@ -170,15 +170,6 @@ code{background:var(--btn);padding:1px 5px;border-radius:5px;overflow-wrap:anywh
  <div class="g2"><label>TP BUY kotak abu 2<input id="tpB2" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 2<input id="tpS2" inputmode="decimal" value="0"></label></div>
  <div class="g2"><label>TP BUY kotak abu 3<input id="tpB3" inputmode="decimal" value="0"></label><label>TP SELL kotak abu 3<input id="tpS3" inputmode="decimal" value="0"></label></div>
  <p class="hint">Kotak dihitung berurutan sejak kotak pertama digambar (hapus kotak atau mulai ulang = hitung dari 1 lagi). Satu harga TP berlaku untuk semua entry di kotak itu. BUY harus di atas kotak, SELL di bawah kotak.</p>
- <div class="sec">Backtest EA (otomatis di candle CSV)</div>
- <div class="g2">
-  <label>EA<select id="eaOn" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Mati</option><option value="1">Hidup</option></select></label>
-  <label>Strategi<select id="eaSt" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="ema">EMA cross</option><option value="rsi">RSI balik arah</option><option value="brk">Breakout N candle</option></select></label>
- </div>
- <div class="g2"><label>Param 1<input id="eaP1" inputmode="decimal" value="10"></label><label>Param 2<input id="eaP2" inputmode="decimal" value="30"></label></div>
- <div class="g2"><label>Param 3<input id="eaP3" inputmode="decimal" value="30"></label><label>SL / TP (jarak harga, 0 = tanpa)<span style="display:flex;gap:8px"><input id="eaSL" inputmode="decimal" value="0" placeholder="SL"><input id="eaTP" inputmode="decimal" value="0" placeholder="TP"></span></label></div>
- <p class="hint" id="eaHint"></p>
- <p class="hint" id="eaRes" style="color:var(--ink)">Hasil EA: belum ada trade.</p>
  <div class="g2">
   <label>Suara saat entry<select id="snd" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="0">Tuk 1</option><option value="1">Tuk 2</option><option value="2">Tuk 3</option><option value="3">Tuk 4</option><option value="-1">Mati</option></select></label>
   <label>Volume suara<input id="vol" type="range" min="0" max="200" value="100" style="padding:0;border:0;background:none;accent-color:var(--blue)"></label>
@@ -342,7 +333,7 @@ function genTimes(n){const d=new Array(n);let s=0;for(let i=0;i<n;i++){let e=-Ma
   const out=new Array(n);let c=0;for(let i=0;i<n;i++){c+=d[i];out[i]=c/s}out[n-1]=1;return out}
 function startCandle(){const b=bars[ci];path=buildPath(b,Math.min(6000,Math.max(b.tv||0,num('tpc')||600,Math.round(tfMs/150))));tt=genTimes(path.length);tk=0;acc=0;cprog=0;live={t:b.t,o:b.o,h:b.o,l:b.o,c:b.o}}
 const cl=a=>a.map(o=>({...o}));
-function openCandle(){startCandle();eaStep();snaps.push({ci,balance,seq,positions:cl(positions),pend:cl(pend),history:cl(history)})}
+function openCandle(){startCandle();snaps.push({ci,balance,seq,positions:cl(positions),pend:cl(pend),history:cl(history)})}
 function back(){pause();if(!snaps.length)return;
   if(tk<=2&&snaps.length>1)snaps.pop();
   const z=snaps[snaps.length-1];ci=z.ci;balance=z.balance;seq=z.seq;positions=cl(z.positions).filter(p=>!(p.zsrc&&zoneUsed.includes(p.zsrc)));pend=cl(z.pend).filter(o=>!o.hidden);history=cl(z.history);{const got=new Set([...positions,...history].map(p=>p.zsrc).filter(Boolean));for(const o of zoneLog)if(!got.has(o.id)&&!zoneUsed.includes(o.id))pend.push({...o})}
@@ -441,40 +432,6 @@ function close(id,why){
 function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?bid():ask();
   if(p.sl!=null&&(p.side==='buy'?x<=p.sl:x>=p.sl))close(p.id,'SL');
   else if(p.tp!=null&&(p.side==='buy'?x>=p.tp:x<=p.tp))close(p.id,'TP')}}
-
-/* ---------- EA backtest ---------- */
-const EAH={ema:'EMA cross: Param 1 = EMA cepat (10), Param 2 = EMA lambat (30). BUY saat cepat memotong naik, SELL saat memotong turun. Param 3 tidak dipakai.',rsi:'RSI balik arah: Param 1 = periode (14), Param 2 = batas atas (70), Param 3 = batas bawah (30). BUY saat RSI naik kembali di atas batas bawah, SELL saat turun kembali di bawah batas atas.',brk:'Breakout: Param 1 = jumlah candle (20). BUY saat close menembus high N candle sebelumnya, SELL saat menembus low-nya. Param 2 dan 3 tidak dipakai.'};
-const EAF=['eaOn','eaSt','eaP1','eaP2','eaP3','eaSL','eaTP'];
-function eaEma(a,p){const k=2/(p+1),r=[];let e=a[0];for(const v of a){e=e+(v-e)*k;r.push(e)}return r}
-function eaRsi(a,p){const r=[];let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],u=d>0?d:0,w=d<0?-d:0;if(i<=p){g+=u/p;l+=w/p}else{g=(g*(p-1)+u)/p;l=(l*(p-1)+w)/p}r[i]=i<p?null:(l===0?100:100-100/(1+g/l))}return r}
-function eaSig(){
-  const st=$('eaSt').value,p1=Math.max(1,Math.floor(num('eaP1'))||1),p2=num('eaP2')||0,p3=num('eaP3')||0;
-  if(st==='brk'){const N=p1;if(ci<N+3)return 0;let hh=-1e18,ll=1e18,h2=-1e18,l2=1e18;
-    for(let i=ci-1-N;i<=ci-2;i++){const b=bars[i];if(b.h>hh)hh=b.h;if(b.l<ll)ll=b.l}
-    for(let i=ci-2-N;i<=ci-3;i++){const b=bars[i];if(b.h>h2)h2=b.h;if(b.l<l2)l2=b.l}
-    const c1=bars[ci-1].c,c0=bars[ci-2].c;if(c1>hh&&!(c0>h2))return 1;if(c1<ll&&!(c0<l2))return -1;return 0}
-  const sl=Math.max(Math.floor(p2),p1+1),n=Math.min(ci,12*(st==='ema'?sl:p1)+60),cs=bars.slice(ci-n,ci).map(b=>b.c);
-  if(cs.length<(st==='ema'?sl:p1)+2)return 0;const m=cs.length;
-  if(st==='ema'){const f=eaEma(cs,p1),sw=eaEma(cs,sl),a=f[m-2]-sw[m-2],b=f[m-1]-sw[m-1];if(a<=0&&b>0)return 1;if(a>=0&&b<0)return -1;return 0}
-  const r=eaRsi(cs,p1),x=r[m-2],y=r[m-1];if(x==null||y==null)return 0;
-  if(x<p3&&y>=p3)return 1;if(x>p2&&y<=p2)return -1;return 0}
-function eaStep(){try{
-  if(!$('eaOn')||$('eaOn').value!=='1'||!live||ci<3)return;
-  const g=eaSig();if(!g)return;const side=g>0?'buy':'sell',ex=positions.find(p=>p.ea);
-  if(ex){if(ex.side===side)return;close(ex.id,'')}
-  const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0||lot<lmin())return;
-  const px=side==='buy'?ask():bid(),d=num('eaSL')||0,t=num('eaTP')||0;
-  openPos(side,lot,d>0?+(side==='buy'?px-d:px+d).toFixed(digits):null,t>0?+(side==='buy'?px+t:px-t).toFixed(digits):null);
-  positions[positions.length-1].ea=1}catch(e){}}
-function eaRes(){const el=$('eaRes');if(!el)return;const h=history.filter(x=>x.ea);
-  if(!h.length){el.textContent='Hasil EA: belum ada trade.';return}
-  const w=h.filter(x=>x.profit>0),gp=w.reduce((a,x)=>a+x.profit,0),gl=-h.filter(x=>x.profit<0).reduce((a,x)=>a+x.profit,0),net=h.reduce((a,x)=>a+x.profit,0);
-  el.textContent='Hasil EA: '+h.length+' trade · menang '+Math.round(w.length/h.length*100)+'% · net '+sg(net)+' USD · profit factor '+(gl>0?(gp/gl).toFixed(2):'∞')}
-function eaSave(){try{const o={};for(const k of EAF)o[k]=$(k).value;localStorage.setItem('mt5sim_ea',JSON.stringify(o))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('mt5sim_ea')||'null');if(o)for(const k of EAF)if(o[k]!=null)$(k).value=o[k]}catch(e){}
-for(const k of EAF)$(k).addEventListener('change',()=>{if(k==='eaSt'){const d={ema:[10,30,0],rsi:[14,70,30],brk:[20,0,0]}[$('eaSt').value];$('eaP1').value=d[0];$('eaP2').value=d[1];$('eaP3').value=d[2]}$('eaHint').textContent=EAH[$('eaSt').value];eaSave()});
-$('eaHint').textContent=EAH[$('eaSt').value];
-{const _r=render;render=function(){_r();eaRes()}}
 
 /* ---------- panels ---------- */
 let view='chart';
