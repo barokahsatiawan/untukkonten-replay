@@ -31,7 +31,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 @font-face{font-family:"Roboto Condensed";src:url("tl/RobotoCondensed-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root,:root[data-theme="dark"]{--tlbar:#111113;--tlbtn:#1C1C1E;--tlsg:#2C2C2E;--tlsep:#38383A;--tlt1:#E5E5EA;--tlt2:#A1A1A6}
 :root[data-theme="light"]{--tlbar:#ECECEF;--tlbtn:#F2F2F7;--tlsg:#FFFFFF;--tlsep:#D8D8DC;--tlt1:#1c1c1e;--tlt2:#6e6e73}
-#trade,#hist,#stg{padding:0 0 20px}#stg{padding-top:8px}#hist{padding-top:0}#histH{flex:none;padding-top:8px;background:var(--bg)}#trade{padding-top:0}#tradeH{flex:none;padding-top:8px;background:var(--bg)}
+.stgT{text-align:center;font-weight:700;font-size:22px;padding:16px 0 18px;color:var(--ink)}#trade,#hist,#stg{padding:0 0 20px}#stg{padding-top:8px}#hist{padding-top:0}#histH{flex:none;padding-top:8px;background:var(--bg)}#trade{padding-top:0}#tradeH{flex:none;padding-top:8px;background:var(--bg)}
 #trade,#hist,#stg{position:relative;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}#trade::after,#hist::after,#stg::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 .hc{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-stretch:condensed}.ht{font-family:-apple-system,"SF Pro Text",Inter,sans-serif;font-stretch:normal}
 .tla{display:inline-block;width:1.15em;height:.6em;margin:0 .3em;vertical-align:.05em}
@@ -524,7 +524,7 @@ function histView(){
 function stgView(){
   const a=tlAcc(),b=tlBrk(a),H=tlHdr(a),I=n=>`<span class="ico"><img src="tl/${n}.png" ${n==='chat'?'class="chat"':''}></span>`,CH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5A5E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const R=(n,ti,sub,act,right)=>`<button class="tlsr" ${act?`data-a="${act}"`:''}>${I(n)}<span class="bd${sub?' s2':''}"><span class="mid"><span class="a1">${ti}</span>${sub?`<span class="a2">${sub}</span>`:''}</span>${right||CH}</span></button>`;
-  $('stg').innerHTML=`<div class="tlcd"><button class="tlac" data-a="wallet"><span class="n1">${esc(H.l1)}</span><span class="n2">${esc(H.l2)}</span><span class="n2" style="margin-top:8px">${esc(H.l3)}</span><span class="n2">${esc(H.l4)}</span><span class="cv">${CH}</span></button>${R('new-account',T('newAccount'),'','newacc')}${R('mailbox',T('mailbox'),b.mail)}${R('news',T('news'))}${R('tradays','Tradays',T('econCal'))}</div>
+  $('stg').innerHTML=`<div class="stgT">${T('settings')}</div><div class="tlcd"><button class="tlac" data-a="wallet"><span class="n1">${esc(H.l1)}</span><span class="n2">${esc(H.l2)}</span><span class="n2" style="margin-top:8px">${esc(H.l3)}</span><span class="n2">${esc(H.l4)}</span><span class="cv">${CH}</span></button>${R('new-account',T('newAccount'),'','newacc')}${R('mailbox',T('mailbox'),b.mail)}${R('news',T('news'))}${R('tradays','Tradays',T('econCal'))}</div>
   <div class="tlcd">${R('chat',T('chatMsg'),T('signMql'),'','<span class="dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>')}${R('community',T('community'))}${R('algo',T('algo'))}</div>
   <div class="tlcd">${R('otp','OTP',T('otpSub'))}${R('interface',T('interface'),TL.lang==='en'?'English':'Bahasa Indonesia','lang')}${R('charts',T('charts'),'','charts')}${R('journal',T('journal'),'','journal')}</div>`;
 }
