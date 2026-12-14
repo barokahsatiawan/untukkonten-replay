@@ -39,7 +39,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 .tlhb{position:relative;width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;background:var(--tlbtn)}.tlhb img{position:absolute;max-width:none;height:auto;pointer-events:none}.tlhb:active{opacity:.5}
 .tlfl{flex:1;text-align:center;font:600 22px/46px "Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlsm{padding:0 20px 12px}.tls{display:flex;justify-content:space-between;font-size:15px;line-height:1.35;font-weight:500}
-.tlem{display:flex;align-items:center;justify-content:center;min-height:300px}
+.tlem{display:flex;align-items:center;justify-content:center;min-height:300px}#tradeE{position:absolute;left:0;right:0;top:55%;transform:translateY(-50%);display:none;justify-content:center;pointer-events:none}#tradeE.on{display:flex}#tradeE .tlem{min-height:0}
 .tlb{display:flex;align-items:center;justify-content:space-between;height:23px;padding:0 18px;background:var(--tlbar)}.tlb .hc{font-size:17px;color:var(--tlt1)}.tlb button{color:#8E8E93;display:grid;place-items:center}
 .tlr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:4px 18px;text-align:left;line-height:1.25}
 .tlr .l{display:flex;flex-direction:column;min-width:0}.tlr .r{display:flex;flex-direction:column;align-items:flex-end;flex:none}
@@ -172,7 +172,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
 .q b{font-size:20px;font-weight:500}
 </style>
-<section class="view" id="v-trade"><div id="tradeH"></div><div class="page" id="trade"></div></section>
+<section class="view" id="v-trade" style="position:relative"><div id="tradeH"></div><div class="page" id="trade"></div><div id="tradeE"></div></section>
 <section class="view" id="v-history"><div id="histH"></div><div class="page" id="hist"></div></section>
 
 <style>
@@ -495,8 +495,8 @@ function tradeView(){
   const fl=hasPos?(a.fl<0?'#E5533D':'#3D8BFF'):'var(--ink)';
   let h=`<div class="tlh"><button class="tlhb" data-a="baldlg" aria-label="${T('demoAccount')}"><img src="tl/wallet-btn.jpg" style="width:143.18%;left:-17.42%;top:-13.64%"></button><span class="tlfl" style="color:${fl}">${hasPos?m2(a.fl)+' USD':'USD'}</span><button class="tlhb" data-a="neworder" aria-label="${T('newOrder')}"><img src="tl/plus-btn.jpg" style="width:158.33%;left:-27.27%;top:-11.36%"></button></div>
   <section class="tlsm">${row(T('balance')+':',m2(balance))}${row(T('equity')+':',m2(a.eq))}${hasPos?row(T('margin')+':',m2(a.mg)):''}${row(T('freeMargin')+':',m2(a.eq-a.mg))}${hasPos&&a.mg?row(T('marginLevel')+':',m2(a.eq/a.mg*100)):''}</section>`;
-  if(!hasPos&&!hasOrd)h+=`<div class="tlem"><svg width="150" height="144" viewBox="0 0 480 460" fill="none" stroke="var(--ink)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M60 295 L200 172 L258 224 L415 72"/><path d="M348 60 H426 V138"/><path d="M92 385 L196 290 M212 390 L306 296"/></svg></div>`;
-  else{
+  $('tradeE').innerHTML=(!hasPos&&!hasOrd)?`<div class="tlem"><svg width="150" height="144" viewBox="0 0 480 460" fill="none" stroke="var(--ink)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M60 295 L200 172 L258 224 L415 72"/><path d="M348 60 H426 V138"/><path d="M92 385 L196 290 M212 390 L306 296"/></svg></div>`:'';$('tradeE').classList.toggle('on',!hasPos&&!hasOrd);
+  if(hasPos||hasOrd){
     if(hasPos){h+=`<div class="tlb"><span class="hc">${T('positions')}</span><button data-a="bulk" aria-label="more"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>`;
       if(!tlFold.pos)h+=positions.map(p=>{const v=pl(p),px=p.side==='buy'?bid():ask();return `<button class="tlr" data-tp="${p.id}"><span class="l"><span class="hc t1">${sideTxt(p.side,p.lot)}</span><span class="ht t2" style="font-size:16px">${fp(p.open)}${ARW}${fp(px)}</span></span><span class="hc big" style="color:${pnlTone(v)}">${m2(v)}</span></button>`}).join('')}
     if(hasOrd){h+=`<div class="tlb"><span class="hc">${T('orders')}</span><button data-a="fold" data-k="ord" aria-label="more"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>`;
