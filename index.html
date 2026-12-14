@@ -448,7 +448,7 @@ function close(id,why){
   const i=positions.findIndex(p=>p.id===id);if(i<0)return;const p=positions[i],pr=pl(p);
   balance+=pr;positions.splice(i,1);if(p.zsrc&&!zoneUsed.includes(p.zsrc))zoneUsed.push(p.zsrc);
   history.unshift({...p,close:p.side==='buy'?bid():ask(),ct:live.t+Math.round(cprog*tfMs),profit:pr,why});
-  if(why)toast(why+' kena: '+sg(pr)+' USD');render();
+  render();
 }
 function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?bid():ask();
   if(p.sl!=null&&(p.side==='buy'?x<=p.sl:x>=p.sl))close(p.id,'SL');
