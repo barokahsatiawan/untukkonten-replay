@@ -905,7 +905,7 @@ fig.addEventListener('pointerdown',e=>{if(e.target.closest('.rp'))return;try{fig
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();g0=null;return}
   if(mode==='r'&&G.iv){const r={i1:Math.round(G.ix(e.offsetX)),p1:G.iv(e.offsetY)};r.i2=r.i1;r.p2=r.p1;rects.push(r);drawing=r;g0={rect:r};return}
   if(G.cW&&e.offsetX>G.cW){g0={vy:e.offsetY,r:[G.lo,G.hi],pa:(G.hi+G.lo)/2,f:.5};return}
-  g0={x:e.offsetX,e:endIdx,y0:e.offsetY,lock:''}});
+  g0={x:e.offsetX,e:endIdx,y0:e.offsetY,r0:[G.lo,G.hi],va:false}});
 fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&Math.hypot(e.offsetX-tap0.x,e.offsetY-tap0.y)>7)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(sld&&sldMove(e))return;
   if(pts.size===2&&g0&&g0.pinch){const[a,b]=[...pts.values()];cw=Math.min(48,Math.max(1.2,g0.cw*Math.abs(a.x-b.x)/g0.pinch));draw();return}
@@ -913,8 +913,7 @@ fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&
   if(!g0)return;
   if(g0.vy!=null){vZoom(g0,e.offsetY-g0.vy);return}
   if(g0.rect){g0.rect.i2=Math.round(G.ix(e.offsetX));g0.rect.p2=G.iv(e.offsetY);draw();return}
-  if(!g0.lock){const ax=Math.abs(e.offsetX-g0.x),ay=Math.abs(e.offsetY-g0.y0);if(Math.max(ax,ay)<8)return;g0.lock=ay>ax*1.2?'v':'h'}
-  if(g0.lock==='v'){if(!g0.r){g0.r=[G.lo,G.hi];g0.pa=G.hD;g0.f=(G.hi-G.hD)/(G.hi-G.lo)}vZoom(g0,e.offsetY-g0.y0);return}
+  {const dy=e.offsetY-g0.y0;if(!g0.va&&Math.abs(dy)>8)g0.va=true;if(g0.va){const R=g0.r0[1]-g0.r0[0],sh=dy/(G.cH||300)*R;vFix=true;vR=[g0.r0[0]+sh,g0.r0[1]+sh];if(!(Math.round((e.offsetX-g0.x)/cw)))draw()}}
   const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;fOff=null;endIdx=g0.e-d;if(endIdx>=ci+2){follow=true;fOff=Math.min(endIdx-ci,Math.max(3,Math.floor(((G.cW||300)/cw)-3)))}draw()}});
 const up=e=>{if(sld)sldEnd(e);if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
 fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
