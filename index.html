@@ -179,6 +179,12 @@ code{background:var(--btn);padding:1px 5px;border-radius:5px;overflow-wrap:anywh
 <div class="zb" id="zb"><button class="btn" id="zc1">Close all zona 1</button><button class="btn" id="zc2">Close all zona 2</button><button class="btn" id="zc3">Close all zona 3</button><button class="btn" id="zc4">Close all zona 4</button><button class="btn" id="zc5">Close all zona 5</button></div>
 <div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:var(--bg)"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
+<div class="sec">Akun (tampil di header tab Settings)</div>
+<label>Isi dari file CSV<select id="acAuto" style="background:var(--card);border:1px solid var(--inBr);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%"><option value="1">Ya, ikuti file CSV (simbol, deskripsi, nama file)</option><option value="0">Tidak, isi sendiri</option></select></label>
+<div class="g2"><label>Nama akun<input id="acN"></label><label>Perusahaan<input id="acC"></label></div>
+<div class="g2"><label>Login<input id="acL" inputmode="numeric"></label><label>Server<input id="acS"></label></div>
+<label>Access point<input id="acA"></label>
+<p class="hint">Jika "ikuti file CSV" aktif, baris atas header memakai simbol, baris kedua deskripsi (atau timeframe), dan baris ketiga login dengan nama file CSV. Nama akun, perusahaan, dan server dipakai jika Anda memilih isi sendiri.</p>
 <div class="sec">Entry SELL / BUY dengan SL dan TP</div>
 <div class="g2"><label>Stop Loss (jarak harga, 0 = tanpa)<input id="eSL" inputmode="decimal" value="0"></label><label>Take Profit (jarak harga, 0 = tanpa)<input id="eTP" inputmode="decimal" value="0"></label></div>
 <p class="hint">Tekan SELL atau BUY di chart di atas: SL dan TP dipasang otomatis dari harga entry. SELL: SL di atas, TP di bawah. BUY: SL di bawah, TP di atas. Atau tarik garis entry di chart ke atas/bawah lalu lepas untuk memasang TP/SL. Tarik garis TP/SL untuk menggeser, lepas di garis entry untuk menghapus.</p>
@@ -301,7 +307,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let bars=[],from=0,ci=0,tk=0,live=null,path=[],digits=2,tfMs=300000,lastDir=1;
 let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2,fOff=null;let remoteDriving=false,zoneNo=0,tt=[],cprog=0;
-let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],txns=[],sld=null,seq=1,rects=[],mode='',xh=null,sheetId=0;
+let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],txns=[],sld=null,csvFile='',seq=1,rects=[],mode='',xh=null,sheetId=0;
 const SPEEDS=[['1x',1],['2x',2],['4x',4],['8x',8],['16x',16],['32x',32],['64x',64],['128x',128],['256x',256]];
 
 const pad=n=>String(n).padStart(2,'0');
@@ -352,17 +358,17 @@ const IDB={open:()=>new Promise((res,rej)=>{try{const q=indexedDB.open('mt5sim',
   async set(k,v){const d=await IDB.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
   async get(k){const d=await IDB.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}};
 function loadBars(b,d,label,startT,meta){
-  meta=meta||{};bars=b;digits=d;const dt=detectTF();let tf=meta.tf||dt;const tm=tfMsOf(meta.tf);if(tm)tfMs=tm;
+  meta=meta||{};csvFile=meta.file||'';bars=b;digits=d;const dt=detectTF();let tf=meta.tf||dt;const tm=tfMsOf(meta.tf);if(tm)tfMs=tm;
   $('symI').value=meta.sym||'SYMBOL';symLoad();symShow();$('ttl').textContent=tf;$('lTf').textContent=tf;
   $('start').min=toInp(b[0].t);$('start').max=toInp(b[b.length-1].t);
   $('start').value=toInp(startT??b[Math.min(100,b.length-1)].t);$('msg').innerHTML=label;rects=[];
   cw=5.5;vScale=1;follow=true;fOff=null;axW=68;restart();
-  if(meta.save){const n=b.length,o={sym:meta.sym,tf:meta.tf||'',digits:d,msg:label,start:$('start').value,t:new Float64Array(n),o:new Float64Array(n),h:new Float64Array(n),l:new Float64Array(n),c:new Float64Array(n),v:new Float64Array(n)};
+  if(meta.save){const n=b.length,o={sym:meta.sym,file:meta.file||'',tf:meta.tf||'',digits:d,msg:label,start:$('start').value,t:new Float64Array(n),o:new Float64Array(n),h:new Float64Array(n),l:new Float64Array(n),c:new Float64Array(n),v:new Float64Array(n)};
     for(let i=0;i<n;i++){const x=b[i];o.t[i]=x.t;o.o[i]=x.o;o.h[i]=x.h;o.l[i]=x.l;o.c[i]=x.c;o.v[i]=x.tv||0}IDB.set('data',o).catch(()=>{})}
 }
 async function startup(){
   $('demo').click();
-  try{const o=await IDB.get('data');if(o&&o.t&&o.t.length>10&&!SYNC.conn&&!SYNC.ready){const b=Array.from(o.t,(t,i)=>({t,o:o.o[i],h:o.h[i],l:o.l[i],c:o.c[i],tv:o.v[i]}));loadBars(b,o.digits,o.msg,fromInp(o.start),{sym:o.sym,tf:o.tf});$('tabs').children[1].click()}}catch(e){}
+  try{const o=await IDB.get('data');if(o&&o.t&&o.t.length>10&&!SYNC.conn&&!SYNC.ready){const b=Array.from(o.t,(t,i)=>({t,o:o.o[i],h:o.h[i],l:o.l[i],c:o.c[i],tv:o.v[i]}));loadBars(b,o.digits,o.msg,fromInp(o.start),{sym:o.sym,tf:o.tf,file:o.file||''});$('tabs').children[1].click()}}catch(e){}
 }
 
 /* ---------- replay ---------- */
@@ -498,7 +504,8 @@ let TL={lang:'id',act:'a1',accs:[{id:'a1',name:'Demo #1',login:'10000001',server
 let tlSeg='Positions',tlDesc=false,tlPer=0,tlFold={pos:false,ord:false},tlO=null,tlTx=0,jr=[],tlSig='',tlStick=true;
 try{const o=JSON.parse(localStorage.getItem('mt5sim_tl')||'null');if(o&&o.accs&&o.accs.length){TL.lang=o.lang==='en'?'en':'id';TL.accs=o.accs;TL.act=o.accs.some(a=>a.id===o.act)?o.act:o.accs[0].id}}catch(e){}
 const T=k=>(TLD[TL.lang]||TLD.id)[k]||TLD.en[k]||k;
-const tlSave=()=>{try{localStorage.setItem('mt5sim_tl',JSON.stringify({lang:TL.lang,act:TL.act,accs:TL.accs.map(a=>({id:a.id,name:a.name,login:a.login,server:a.server,broker:a.broker}))}))}catch(e){}};
+const tlSave=()=>{try{localStorage.setItem('mt5sim_tl',JSON.stringify({lang:TL.lang,act:TL.act,accs:TL.accs.map(a=>({id:a.id,name:a.name,login:a.login,server:a.server,broker:a.broker,company:a.company,access:a.access,auto:a.auto}))}))}catch(e){}};
+function tlHdr(a){const b=tlBrk(a);if(a.auto!==false){const tf=$('lTf').textContent||'';return{l1:(symN()||'SYMBOL').toUpperCase(),l2:$('descI').value||(tf?'Timeframe '+tf:''),l3:(a.login||'')+' - '+(csvFile||(symN()+(tf?'_'+tf:''))),l4:a.access||b.access}}return{l1:a.name||'Demo',l2:a.company||b.company,l3:(a.login||'')+' - '+(a.server||''),l4:a.access||b.access}}
 const tlAcc=()=>TL.accs.find(a=>a.id===TL.act)||TL.accs[0],tlBrk=a=>BRK[(a||tlAcc()).broker]||BRK.Exness;
 const symN=()=>$('lSym').textContent||'';
 const BLU='#3D85F6',RED='#E0483E';
@@ -554,9 +561,9 @@ function histView(){
 }
 /* ----- Settings ----- */
 function stgView(){
-  const a=tlAcc(),b=tlBrk(a),I=n=>`<span class="ico"><img src="tl/${n}.png" ${n==='chat'?'class="chat"':''}></span>`,CH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5A5E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const a=tlAcc(),b=tlBrk(a),H=tlHdr(a),I=n=>`<span class="ico"><img src="tl/${n}.png" ${n==='chat'?'class="chat"':''}></span>`,CH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5A5E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const R=(n,ti,sub,act,right)=>`<button class="tlsr" ${act?`data-a="${act}"`:''}>${I(n)}<span class="bd${sub?' s2':''}"><span class="mid"><span class="a1">${ti}</span>${sub?`<span class="a2">${sub}</span>`:''}</span>${right||CH}</span></button>`;
-  $('stg').innerHTML=`<div class="tlcd"><button class="tlac" data-a="wallet"><span class="n1">${esc(a.name||'Demo')}</span><span class="n2">${b.company}</span><span class="n2" style="margin-top:8px">${esc(a.login)} - ${esc(a.server)}</span><span class="n2">${b.access}</span><span class="cv">${CH}</span></button>${R('new-account',T('newAccount'),'','newacc')}${R('mailbox',T('mailbox'),b.mail)}${R('news',T('news'))}${R('tradays','Tradays',T('econCal'))}</div>
+  $('stg').innerHTML=`<div class="tlcd"><button class="tlac" data-a="wallet"><span class="n1">${esc(H.l1)}</span><span class="n2">${esc(H.l2)}</span><span class="n2" style="margin-top:8px">${esc(H.l3)}</span><span class="n2">${esc(H.l4)}</span><span class="cv">${CH}</span></button>${R('new-account',T('newAccount'),'','newacc')}${R('mailbox',T('mailbox'),b.mail)}${R('news',T('news'))}${R('tradays','Tradays',T('econCal'))}</div>
   <div class="tlcd">${R('chat',T('chatMsg'),T('signMql'),'','<span class="dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>')}${R('community',T('community'))}${R('algo',T('algo'))}</div>
   <div class="tlcd">${R('otp','OTP',T('otpSub'))}${R('interface',T('interface'),TL.lang==='en'?'English':'Bahasa Indonesia','lang')}${R('charts',T('charts'),'','charts')}${R('journal',T('journal'),'','journal')}</div>`;
 }
@@ -614,7 +621,7 @@ function tlSwitch(id,ask){
   balance=B.bal!=null?B.bal:bal0;history=B.hist||[];txns=B.tx||(tlInitTx(),txns);
   if(!B.tx){B.tx=txns}
   if(snaps.length){const z=snaps[snaps.length-1];snaps=[z];z.balance=balance;z.history=cl(history);z.tx=cl(txns);z.positions=[]}
-  jadd('Account '+B.name+' ('+B.login+')');tlSig='';stgView();tlSheet();render();
+  jadd('Account '+B.name+' ('+B.login+')');tlSig='';stgView();acFill();tlSheet();render();
 }
 function tlMove(kind){
   const v=Math.round((parseFloat(($('tlAmt')||{}).value)||0)*100)/100;if(!(v>=1))return;
@@ -650,6 +657,10 @@ function tlClick(e){
 document.addEventListener('click',e=>{if(e.target.closest('#v-trade,#v-history,#v-settings,#tlo'))tlClick(e)});
 
 stgView();
+function acFill(){const a=tlAcc(),b=tlBrk(a);$('acAuto').value=a.auto===false?'0':'1';$('acN').value=a.name||'';$('acC').value=a.company||b.company;$('acL').value=a.login||'';$('acS').value=a.server||'';$('acA').value=a.access||b.access}
+for(const k of['acAuto','acN','acC','acL','acS','acA'])$(k).addEventListener('change',()=>{const a=tlAcc();a.auto=$('acAuto').value!=='0';a.name=$('acN').value.slice(0,40);a.company=$('acC').value.slice(0,60);a.login=$('acL').value.replace(/\D/g,'').slice(0,12);a.server=$('acS').value.slice(0,40);a.access=$('acA').value.slice(0,40);tlSave();stgView()});
+{const _lb=loadBars;loadBars=function(){const r=_lb.apply(this,arguments);try{stgView()}catch(e){}return r}}
+acFill();
 /* ---------- panels ---------- */
 let view='chart';
 function pxHTML(v){const s=fp(v);if(digits>=3){const k=s.length-1;return s.slice(0,k-2)+'<big>'+s.slice(k-2,k)+'</big><sup>'+s.slice(k)+'</sup>'}const c=Math.min(digits<=0?2:digits,s.length);return s.slice(0,-c)+'<big>'+s.slice(-c)+'</big>'}
@@ -819,7 +830,7 @@ $('clrObj').onclick=()=>{rects=[];zoneNo=0;pend=pend.filter(q=>!q.hidden);toast(
 $('demo').onclick=()=>{loadBars(demoData(),2,'Sekarang memakai <b>data contoh acak</b> (lonjakan buatan pukul 15:30), bukan harga asli.',Date.UTC(2025,10,13,15,0),{sym:'CONTOH',tf:'M5'});$('tabs').children[1].click()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=parseCSV(await f.text());e.target.value='';
   if(r.bars.length<10){$('msg').textContent='File tidak terbaca sebagai candle MT5 ('+r.bars.length+' baris valid). Cek format di bawah.';return}
-  const nm=parseName(f.name);loadBars(r.bars,r.digits,'Memakai <b>'+esc(f.name)+'</b> (simbol <b>'+esc(nm.sym)+'</b>'+(nm.tf?', '+esc(nm.tf):'')+', '+r.digits+' digit): '+r.bars.length+' candle, '+esc(tFull(r.bars[0].t))+' s/d '+esc(tFull(r.bars[r.bars.length-1].t))+'. Atur jam mulai, lalu tekan Mulai ulang replay.',undefined,{sym:nm.sym,tf:nm.tf,save:true})};
+  const nm=parseName(f.name);loadBars(r.bars,r.digits,'Memakai <b>'+esc(f.name)+'</b> (simbol <b>'+esc(nm.sym)+'</b>'+(nm.tf?', '+esc(nm.tf):'')+', '+r.digits+' digit): '+r.bars.length+' candle, '+esc(tFull(r.bars[0].t))+' s/d '+esc(tFull(r.bars[r.bars.length-1].t))+'. Atur jam mulai, lalu tekan Mulai ulang replay.',undefined,{sym:nm.sym,tf:nm.tf,file:f.name,save:true})};
 
 function sldStart(e){
   if(!live||!G.y||!(e.offsetX<G.cW)||pts.size!==1)return false;
