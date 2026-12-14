@@ -31,7 +31,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 @font-face{font-family:"Roboto Condensed";src:url("tl/RobotoCondensed-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root,:root[data-theme="dark"]{--tlbar:#111113;--tlbtn:#1C1C1E;--tlsg:#2C2C2E;--tlsep:#38383A;--tlt1:#E5E5EA;--tlt2:#A1A1A6}
 :root[data-theme="light"]{--tlbar:#ECECEF;--tlbtn:#F2F2F7;--tlsg:#FFFFFF;--tlsep:#D8D8DC;--tlt1:#1c1c1e;--tlt2:#6e6e73}
-#trade,#hist,#stg{padding:0 0 20px}#hist,#stg{padding-top:8px}#trade{padding-top:0}#tradeH{flex:none;padding-top:8px;background:var(--bg)}
+#trade,#hist,#stg{padding:0 0 20px}#stg{padding-top:8px}#hist{padding-top:0}#histH{flex:none;padding-top:8px;background:var(--bg)}#trade{padding-top:0}#tradeH{flex:none;padding-top:8px;background:var(--bg)}
 #trade,#hist,#stg{position:relative;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}#trade::after,#hist::after,#stg::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 .hc{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-stretch:condensed}.ht{font-family:-apple-system,"SF Pro Text",Inter,sans-serif;font-stretch:normal}
 .tla{display:inline-block;width:1.15em;height:.6em;margin:0 .3em;vertical-align:.05em}
@@ -173,7 +173,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 .q b{font-size:20px;font-weight:500}
 </style>
 <section class="view" id="v-trade"><div id="tradeH"></div><div class="page" id="trade"></div></section>
-<section class="view" id="v-history"><div class="page" id="hist"></div></section>
+<section class="view" id="v-history"><div id="histH"></div><div class="page" id="hist"></div></section>
 
 <style>
 .set{display:grid;gap:12px;padding-top:6px}
@@ -517,7 +517,7 @@ function histView(){
   rows.sort((a,b)=>tlDesc?b.t-a.t:a.t-b.t);
   const sum=k=>txns.filter(x=>x.kind===k&&inPer(x.t)).reduce((s,x)=>s+x.amount,0),prof=tr.reduce((s,h)=>s+h.profit,0),sr=(l,v)=>`<div class="tls"><span>${l}</span><span>${v}</span></div>`;
   const SEG=[['Positions','positions'],['Orders','orders'],['Deals','deals']];
-  el.innerHTML=`<div class="tlhd"><button class="tlg${tlDesc?' on':''}" data-a="sort" aria-label="${T('sort')}" style="color:${BLU}">${SORTI}</button><div class="tlsg">${SEG.map(([s,k])=>`<button data-a="seg" data-k="${s}"${tlSeg===s?' class="on"':''}>${T(k)}</button>`).join('')}</div><button class="tlg${tlPer?' on':''}" data-a="per" aria-label="${T('period')}">${CLKI}</button></div>`+(tlPer?`<div class="tlpl">${T(['all','today','lastHour'][tlPer])}</div>`:'')+rows.map(r=>r.html).join('')+`<section class="tlsm" style="margin-top:16px">${sr(T('deposit'),m2(sum('DEPOSIT')))}${sr(T('withdraw'),m2(-sum('WITHDRAWAL')))}${sr(T('profit'),m2(prof))}${sr(T('swap'),m2(0))}${sr(T('commission'),m2(0))}${sr(T('balance'),m2(balance))}</section>`;
+  $('histH').innerHTML=`<div class="tlhd"><button class="tlg${tlDesc?' on':''}" data-a="sort" aria-label="${T('sort')}" style="color:${BLU}">${SORTI}</button><div class="tlsg">${SEG.map(([s,k])=>`<button data-a="seg" data-k="${s}"${tlSeg===s?' class="on"':''}>${T(k)}</button>`).join('')}</div><button class="tlg${tlPer?' on':''}" data-a="per" aria-label="${T('period')}">${CLKI}</button></div>`;el.innerHTML=(tlPer?`<div class="tlpl">${T(['all','today','lastHour'][tlPer])}</div>`:'')+rows.map(r=>r.html).join('')+`<section class="tlsm" style="margin-top:16px">${sr(T('deposit'),m2(sum('DEPOSIT')))}${sr(T('withdraw'),m2(-sum('WITHDRAWAL')))}${sr(T('profit'),m2(prof))}${sr(T('swap'),m2(0))}${sr(T('commission'),m2(0))}${sr(T('balance'),m2(balance))}</section>`;
   el.scrollTop=(atBot&&!tlDesc)?el.scrollHeight:(tlDesc&&atBot?0:st);
 }
 /* ----- Settings ----- */
