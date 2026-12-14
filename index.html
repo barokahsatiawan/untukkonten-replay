@@ -179,6 +179,12 @@ code{background:var(--btn);padding:1px 5px;border-radius:5px;overflow-wrap:anywh
 <div class="zb" id="zb"><button class="btn" id="zc1">Close all zona 1</button><button class="btn" id="zc2">Close all zona 2</button><button class="btn" id="zc3">Close all zona 3</button><button class="btn" id="zc4">Close all zona 4</button><button class="btn" id="zc5">Close all zona 5</button></div>
 <div id="mini" style="display:flex;flex-direction:column;height:400px;border-radius:10px;overflow:hidden;background:var(--bg)"></div>
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
+<div class="sec">Entry SELL / BUY dengan SL dan TP</div>
+<div class="g2"><label>Stop Loss (jarak harga, 0 = tanpa)<input id="eSL" inputmode="decimal" value="0"></label><label>Take Profit (jarak harga, 0 = tanpa)<input id="eTP" inputmode="decimal" value="0"></label></div>
+<p class="hint">Tekan SELL atau BUY di chart di atas: SL dan TP dipasang otomatis dari harga entry. SELL: SL di atas, TP di bawah. BUY: SL di bawah, TP di atas.</p>
+<div class="g2"><button class="btn" id="eApply">Pasang ke posisi terbuka</button><button class="btn" id="eClr">Hapus SL/TP semua</button></div>
+<div class="sec">Posisi terbuka (ketuk untuk atur SL/TP harga atau tutup)</div>
+<div id="qpos"></div>
  <p id="msg">Sekarang memakai <b>data contoh acak</b>, bukan harga asli. Unggah CSV dari MT5 PC untuk data sungguhan.</p>
  <div class="g2"><label class="btn p" style="cursor:pointer">Unggah CSV MT5<input type="file" id="file" accept=".csv,.txt" hidden></label><button class="btn" id="demo">Data contoh</button></div>
  <label>Mulai replay dari (jam server MT5)<input type="datetime-local" id="start"></label>
@@ -437,7 +443,7 @@ function tuk(){
 document.addEventListener('pointerdown',initAudio);document.addEventListener('touchend',initAudio);
 let zoneLog=[],zoneUsed=[];
 function openPos(side,lot,sl,tp){const open=side==='buy'?ask():bid();positions.push({id:seq++,side,lot,open,t:nowT(),sl,tp});tuk()}
-function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;if(lot<lmin()){toast('Lot minimum '+lmin());return}openPos(side,lot,null,null);render()}
+function order(side){if(!live)return;const lot=Math.round((num('lot')||0)*100)/100;if(lot<=0)return;if(lot<lmin()){toast('Lot minimum '+lmin());return}{const d=num('eSL')||0,t=num('eTP')||0,px=side==='buy'?ask():bid();openPos(side,lot,d>0?+(side==='buy'?px-d:px+d).toFixed(digits):null,t>0?+(side==='buy'?px+t:px-t).toFixed(digits):null)}render()}
 const kind=(side,px)=>side==='buy'?(px<ask()?'buy limit':'buy stop'):(px>bid()?'sell limit':'sell stop');
 function checkPend(){for(const o of pend.slice()){if(o.hidden&&ci>o.b){pend.splice(pend.indexOf(o),1);continue}if(o.hidden&&ci<o.a)continue;if(o.wait){if(o.type[0]==='s'?bid()<o.lo:ask()>o.hi)o.wait=false;else continue}const hit=o.hidden?(o.type[0]==='s'?bid()>=o.price:ask()<=o.price):o.type==='buy limit'?ask()<=o.price:o.type==='buy stop'?ask()>=o.price:o.type==='sell limit'?bid()>=o.price:bid()<=o.price;
   if(hit){fillNow=true;slowHold=performance.now()+3000;pend.splice(pend.indexOf(o),1);openPos(o.type.split(' ')[0],o.lot,o.sl,o.tp,'Pending kena: ');if(o.hidden){const q=positions[positions.length-1];q.zsrc=o.id;q.zn=o.zn;q.open=Math.min(o.hi,Math.max(o.lo,o.price));if(o.tpD>0)q.tp=+(o.type[0]==='s'?q.open-o.tpD:q.open+o.tpD).toFixed(digits)}}}}
@@ -683,7 +689,13 @@ for(const side of['B','S'])for(let no=1;no<=3;no++)$('tp'+side+no).addEventListe
 function acct(){const fl=positions.reduce((s,p)=>s+pl(p),0),eq=balance+fl,mg=positions.reduce((s,p)=>s+p.open*p.lot*cs()/(num('lev')||500),0);return {fl,eq,mg}}
 function quoteView(){
   const b=bars[ci];$('quotes').innerHTML=`<div class="q"><div><b style="font-size:16px">${esc($('lSym').textContent)}</b><div class="p" style="font-size:13px;color:var(--mut)">${tFull(live.t)} · Spread ${fp(ask()-bid())}</div></div><b class="${lastDir>0?'bl':'rd'}">${fp(bid())}</b><b class="${lastDir>0?'bl':'rd'}">${fp(ask())}</b></div><div class="empty">Candle ${ci-from+1} dari ${bars.length-from} sejak titik mulai. O ${fp(b.o)} · H ${fp(live.h)} · L ${fp(live.l)}</div>`;
+  qposView();
 }
+function qposView(){const el=$('qpos');if(!el)return;
+  el.innerHTML=positions.length?positions.map(p=>{const v=pl(p);return `<button class="it" data-qp="${p.id}"><span class="n">${esc($('lSym').textContent)}, <em class="${p.side==='buy'?'bl':'rd'}">${p.side} ${p.lot.toFixed(2)}</em></span><span class="v ${v<0?'neg':'pos'}">${money(v)}</span><span class="p">${fp(p.open)} → ${fp(p.side==='buy'?bid():ask())} · S/L ${p.sl!=null?fp(p.sl):'-'} · T/P ${p.tp!=null?fp(p.tp):'-'}</span></button>`}).join(''):'<div class="empty">Belum ada posisi terbuka.</div>'}
+$('qpos').onclick=e=>{const b=e.target.closest('[data-qp]');if(b)openSheet(+b.dataset.qp)};
+$('eApply').onclick=()=>{if(!live)return;const d=num('eSL')||0,t=num('eTP')||0;let n=0;for(const p of positions){p.sl=d>0?+(p.side==='buy'?p.open-d:p.open+d).toFixed(digits):null;p.tp=t>0?+(p.side==='buy'?p.open+t:p.open-t).toFixed(digits):null;n++}toast(n?'SL/TP dipasang ke '+n+' posisi':'Belum ada posisi');render()};
+$('eClr').onclick=()=>{for(const p of positions){p.sl=null;p.tp=null}toast('SL/TP dihapus');render()};
 function openSheet(id){const p=positions.find(q=>q.id===id);if(!p)return;sheetId=id;
   $('shT').textContent=$('lSym').textContent+', '+p.side+' '+p.lot.toFixed(2);$('shP').textContent='Open '+fp(p.open)+' · profit '+sg(pl(p))+' USD';
   $('shSL').value=p.sl??'';$('shTP').value=p.tp??'';$('sheet').classList.add('on')}
