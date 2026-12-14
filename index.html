@@ -31,7 +31,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 @font-face{font-family:"Roboto Condensed";src:url("tl/RobotoCondensed-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root,:root[data-theme="dark"]{--tlbar:#111113;--tlbtn:#1C1C1E;--tlsg:#2C2C2E;--tlsep:#38383A;--tlt1:#E5E5EA;--tlt2:#A1A1A6}
 :root[data-theme="light"]{--tlbar:#ECECEF;--tlbtn:#F2F2F7;--tlsg:#FFFFFF;--tlsep:#D8D8DC;--tlt1:#1c1c1e;--tlt2:#6e6e73}
-#trade,#hist,#stg{padding:0 0 20px}#trade,#hist{padding-top:8px}
+#trade,#hist,#stg{padding:0 0 20px}#hist{padding-top:8px}#trade{padding-top:0}#tradeH{flex:none;padding-top:8px;background:var(--bg)}
 #trade,#hist,#stg{position:relative;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}#trade::after,#hist::after,#stg::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 .hc{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-stretch:condensed}.ht{font-family:-apple-system,"SF Pro Text",Inter,sans-serif;font-stretch:normal}
 .tla{display:inline-block;width:1.15em;height:.6em;margin:0 .3em;vertical-align:.05em}
@@ -172,7 +172,7 @@ input{background:var(--card);border:1px solid var(--inBr);border-radius:10px;min
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
 .q b{font-size:20px;font-weight:500}
 </style>
-<section class="view" id="v-trade"><div class="page" id="trade"></div></section>
+<section class="view" id="v-trade"><div id="tradeH"></div><div class="page" id="trade"></div></section>
 <section class="view" id="v-history"><div class="page" id="hist"></div></section>
 
 <style>
@@ -501,7 +501,7 @@ function tradeView(){
       if(!tlFold.pos)h+=positions.map(p=>{const v=pl(p),px=p.side==='buy'?bid():ask();return `<button class="tlr" data-tp="${p.id}"><span class="l"><span class="hc t1">${sideTxt(p.side,p.lot)}</span><span class="ht t2" style="font-size:16px">${fp(p.open)}${ARW}${fp(px)}</span></span><span class="hc big" style="color:${pnlTone(v)}">${m2(v)}</span></button>`}).join('')}
     if(hasOrd){h+=`<div class="tlb"><span class="hc">${T('orders')}</span><button data-a="fold" data-k="ord" aria-label="more"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>`;
       if(!tlFold.ord)h+='<div class="tlo2">'+zs+(pend.some(o=>o.hidden)?`<div class="ord"><span class="n" style="font-weight:600">Zona aktif</span><button data-zc="1">Batalkan</button><span class="p" style="font-size:13px;color:var(--mut)">${pend.filter(o=>o.hidden).length} entry menunggu harga masuk zona</span></div>`:'')+pend.filter(o=>!o.hidden).map(o=>`<div class="ord"><span class="n" style="font-weight:600">${esc(symN())}, <span class="${o.type[0]==='b'?'bl':'rd'}">${o.type} ${o.lot.toFixed(2)}</span></span><button data-o="${o.id}">Hapus</button><span class="p" style="font-size:13px;color:var(--mut)">at ${fp(o.price)}${o.sl!=null?' · S/L '+fp(o.sl):''}${o.tp!=null?' · T/P '+fp(o.tp):''}</span></div>`).join('')+'</div>'}}
-  el.innerHTML=h;el.scrollTop=st;
+  {const k=h.indexOf('<section class="tlsm">');$('tradeH').innerHTML=h.slice(0,k);el.innerHTML=h.slice(k)}el.scrollTop=st;
 }
 /* ----- History ----- */
 function histView(){
