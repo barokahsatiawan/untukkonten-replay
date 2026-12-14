@@ -755,7 +755,7 @@ function draw(){if(!fontOK)return;ohlc();
   endIdx=Math.min(Math.max(endIdx,from+5),ci+n-3);
   const s=Math.max(from,endIdx-n+1),vis=[];for(let i=s;i<=Math.min(ci,endIdx);i++)vis.push([i,i===ci?live:bars[i]]);
   let hi=-1e18,lo=1e18;for(const[,b]of vis){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}
-  const pd=(hi-lo)*.12||1;hi+=pd;lo-=pd;{const m=(hi+lo)/2,h=(hi-lo)/2*vScale;hi=m+h;lo=m-h}
+  const pd=(hi-lo)*.05||1;hi+=pd;lo-=pd;{const m=(hi+lo)/2,h=(hi-lo)/2*vScale;hi=m+h;lo=m-h}
   const y=v=>(hi-v)/(hi-lo)*cH,x=i=>cW-(endIdx-i+.5)*cw,iv=yy=>hi-yy/cH*(hi-lo),ix=xx=>endIdx+.5-(cW-xx)/cw;
   {ctx.font='500 11.8px "Roboto", Arial, sans-serif';if('letterSpacing' in ctx)ctx.letterSpacing='.8px';
    const cand=[hi,lo,bid(),ask()];for(const p of positions)cand.push(p.open);for(const o of pend)if(!o.hidden)cand.push(o.price);for(const r of rects)cand.push(r.p1,r.p2);
