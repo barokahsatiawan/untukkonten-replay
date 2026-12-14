@@ -181,7 +181,7 @@ code{background:var(--btn);padding:1px 5px;border-radius:5px;overflow-wrap:anywh
 <div class="hint">Chart yang sama dengan tab Chart. Ikon kotak di atas untuk menandai zona.</div>
 <div class="sec">Entry SELL / BUY dengan SL dan TP</div>
 <div class="g2"><label>Stop Loss (jarak harga, 0 = tanpa)<input id="eSL" inputmode="decimal" value="0"></label><label>Take Profit (jarak harga, 0 = tanpa)<input id="eTP" inputmode="decimal" value="0"></label></div>
-<p class="hint">Tekan SELL atau BUY di chart di atas: SL dan TP dipasang otomatis dari harga entry. SELL: SL di atas, TP di bawah. BUY: SL di bawah, TP di atas.</p>
+<p class="hint">Tekan SELL atau BUY di chart di atas: SL dan TP dipasang otomatis dari harga entry. SELL: SL di atas, TP di bawah. BUY: SL di bawah, TP di atas. Atau tarik garis entry di chart ke atas/bawah lalu lepas untuk memasang TP/SL. Tarik garis TP/SL untuk menggeser, lepas di garis entry untuk menghapus.</p>
 <div class="g2"><button class="btn" id="eApply">Pasang ke posisi terbuka</button><button class="btn" id="eClr">Hapus SL/TP semua</button></div>
 <div class="sec">Posisi terbuka (ketuk untuk atur SL/TP harga atau tutup)</div>
 <div id="qpos"></div>
@@ -301,7 +301,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let bars=[],from=0,ci=0,tk=0,live=null,path=[],digits=2,tfMs=300000,lastDir=1;
 let playing=false,timer=null,cw=5.5,follow=true,endIdx=0,spdI=2,fOff=null;let remoteDriving=false,zoneNo=0,tt=[],cprog=0;
-let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],txns=[],seq=1,rects=[],mode='',xh=null,sheetId=0;
+let acc=0,raf=0,lastTs=0,vScale=1,snaps=[],pend=[],qSide='sell',balance=1000,bal0=1000,positions=[],history=[],txns=[],sld=null,seq=1,rects=[],mode='',xh=null,sheetId=0;
 const SPEEDS=[['1x',1],['2x',2],['4x',4],['8x',8],['16x',16],['32x',32],['64x',64],['128x',128],['256x',256]];
 
 const pad=n=>String(n).padStart(2,'0');
@@ -752,6 +752,7 @@ function draw(){if(!fontOK)return;ohlc();
   // TP / SL lines
   ctx.setLineDash([4,3]);ctx.textBaseline='bottom';
   for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();ctx.fillStyle='#8e8e93';tx(k,4,yy-1)}
+  if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#ea4d3c':'#8e8e93';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(cW,yy);ctx.stroke();tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
   // position lines
   ctx.font=F;LS('.5px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
@@ -819,23 +820,48 @@ $('demo').onclick=()=>{loadBars(demoData(),2,'Sekarang memakai <b>data contoh ac
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=parseCSV(await f.text());e.target.value='';
   if(r.bars.length<10){$('msg').textContent='File tidak terbaca sebagai candle MT5 ('+r.bars.length+' baris valid). Cek format di bawah.';return}
   const nm=parseName(f.name);loadBars(r.bars,r.digits,'Memakai <b>'+esc(f.name)+'</b> (simbol <b>'+esc(nm.sym)+'</b>'+(nm.tf?', '+esc(nm.tf):'')+', '+r.digits+' digit): '+r.bars.length+' candle, '+esc(tFull(r.bars[0].t))+' s/d '+esc(tFull(r.bars[r.bars.length-1].t))+'. Atur jam mulai, lalu tekan Mulai ulang replay.',undefined,{sym:nm.sym,tf:nm.tf,save:true})};
+
+function sldStart(e){
+  if(!live||!G.y||!(e.offsetX<G.cW)||pts.size!==1)return false;
+  const tol=e.pointerType==='mouse'?7:13;let best=null,bd=1e9;
+  for(const p of positions)for(const[k,v]of[['open',p.open],['tp',p.tp],['sl',p.sl]]){if(v==null)continue;const d=Math.abs(G.y(v)-e.offsetY);if(d<=tol&&(d<bd||(d===bd&&k!=='open'))){bd=d;best={p,k}}}
+  if(!best)return false;
+  const p=best.p,grp=positions.filter(q=>q.side===p.side&&q.open===p.open);
+  sld={ids:grp.map(q=>q.id),side:p.side,open:p.open,lot:grp.reduce((t,q)=>t+q.lot,0),k:best.k==='open'?null:best.k,fixed:best.k!=='open',x0:e.offsetX,y0:e.offsetY,act:false,price:null,del:false,bad:false};
+  return true}
+function sldMove(e){
+  const dx=e.offsetX-sld.x0,dy=e.offsetY-sld.y0;
+  if(!sld.act){
+    if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)){g0={x:sld.x0,e:endIdx};sld=null;return false}
+    if(Math.abs(dy)>5&&Math.abs(dy)>=Math.abs(dx)){sld.act=true;if(tap0)tap0.m=true}else return true}
+  const pr=+G.iv(e.offsetY).toFixed(digits),buy=sld.side==='buy';sld.price=pr;
+  if(!sld.fixed)sld.k=(buy===(pr>sld.open))?'tp':'sl';
+  sld.del=Math.abs(G.y(sld.open)-e.offsetY)<6;
+  sld.bad=!sld.del&&(sld.k==='tp'?(buy?pr<=sld.open:pr>=sld.open):(buy?pr>=sld.open:pr<=sld.open));
+  draw();return true}
+function sldEnd(e){
+  const s=sld;sld=null;if(!s||!s.act)return;
+  if(e.type==='pointerup'&&s.price!=null&&!s.bad){for(const p of positions)if(s.ids.includes(p.id))p[s.k]=s.del?null:s.price;toast(s.del?s.k.toUpperCase()+' dihapus':s.k.toUpperCase()+' '+fp(s.price))}
+  render()}
 // touch: pan, pinch, crosshair, rectangle
 const pts=new Map();let g0=null,tap0=null;
 fig.addEventListener('pointerdown',e=>{if(e.target.closest('.rp'))return;try{fig.setPointerCapture(e.pointerId)}catch(_){}if(e.isPrimary){pts.clear();tap0={x:e.offsetX,y:e.offsetY,t:Date.now(),m:false}}else if(tap0)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
-  if(pts.size===2){const[a,b]=[...pts.values()];g0={pinch:Math.abs(a.x-b.x)||1,cw};return}
+  if(pts.size===2){const[a,b]=[...pts.values()];g0={pinch:Math.abs(a.x-b.x)||1,cw};sld=null;return}
+  if(mode===''&&!drawing&&sldStart(e))return;
   if(mode==='p'&&G.iv){mode='';$('bNew').classList.remove('on');g0=null;pts.clear();zoneCtx=null;openPend(G.iv(e.offsetY));return}
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();g0=null;return}
   if(mode==='r'&&G.iv){const r={i1:Math.round(G.ix(e.offsetX)),p1:G.iv(e.offsetY)};r.i2=r.i1;r.p2=r.p1;rects.push(r);drawing=r;g0={rect:r};return}
   if(G.cW&&e.offsetX>G.cW){g0={vy:e.offsetY,vs:vScale};return}
   g0={x:e.offsetX,e:endIdx}});
 fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;if(tap0&&Math.hypot(e.offsetX-tap0.x,e.offsetY-tap0.y)>7)tap0.m=true;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(sld&&sldMove(e))return;
   if(pts.size===2&&g0&&g0.pinch){const[a,b]=[...pts.values()];cw=Math.min(48,Math.max(1.2,g0.cw*Math.abs(a.x-b.x)/g0.pinch));draw();return}
   if(mode==='x'){xh={x:e.offsetX,y:e.offsetY};draw();return}
   if(!g0)return;
   if(g0.vy!=null){vScale=Math.min(8,Math.max(.15,g0.vs*Math.exp((e.offsetY-g0.vy)/150)));draw();return}
   if(g0.rect){g0.rect.i2=Math.round(G.ix(e.offsetX));g0.rect.p2=G.iv(e.offsetY);draw();return}
   const d=Math.round((e.offsetX-g0.x)/cw);if(d){follow=false;fOff=null;endIdx=g0.e-d;if(endIdx>=ci+2){follow=true;fOff=Math.min(endIdx-ci,Math.max(3,Math.floor(((G.cW||300)/cw)-3)))}draw()}});
-const up=e=>{if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
+const up=e=>{if(sld)sldEnd(e);if(tap0&&!tap0.m&&mode===''&&!drawing&&e.type==='pointerup'&&Date.now()-tap0.t<450&&G.x)delZoneAt(tap0.x,tap0.y);pts.delete(e.pointerId);if(g0&&g0.rect){mode='';$('bO').classList.remove('on')}drawing=null;armZones();if(!pts.size)g0=null};
 fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
 fig.addEventListener('dblclick',e=>{if(G.cW&&e.offsetX>G.cW)vScale=1;else{follow=true;fOff=null}draw()});
 let lastTap=0;fig.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=Date.now();if(n-lastTap<300){if(G.cW&&e.offsetX>G.cW)vScale=1;else{follow=true;fOff=null}draw()}lastTap=n});
