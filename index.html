@@ -668,6 +668,7 @@ function tlClick(e){
 }
 document.addEventListener('click',e=>{if(e.target.closest('#v-trade,#v-history,#v-settings,#tlo'))tlClick(e)});
 
+document.addEventListener('touchstart',()=>{},{passive:true});
 stgView();
 function acFill(){const a=tlAcc(),b=tlBrk(a);$('acAuto').value=a.auto===false?'0':'1';$('acN').value=a.name||'';$('acC').value=a.company||b.company;$('acL').value=a.login||'';$('acS').value=a.server||'';$('acA').value=a.access||b.access}
 for(const k of['acAuto','acN','acC','acL','acS','acA'])$(k).addEventListener('change',()=>{const a=tlAcc();a.auto=$('acAuto').value!=='0';a.name=$('acN').value.slice(0,40);a.company=$('acC').value.slice(0,60);a.login=$('acL').value.replace(/\D/g,'').slice(0,12);a.server=$('acS').value.slice(0,40);a.access=$('acA').value.slice(0,40);tlSave();stgView()});
