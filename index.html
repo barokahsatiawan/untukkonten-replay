@@ -761,9 +761,9 @@ function draw(){if(!fontOK)return;ohlc();
     const t=Math.round(y(Math.max(b.o,b.c))),h=Math.max(1,Math.round(Math.abs(y(b.o)-y(b.c))));
     ctx.fillRect(xx-Math.floor(bw/2),t,bw,h)}
   // TP / SL lines
-  ctx.setLineDash([4,3]);ctx.textBaseline='bottom';ctx.font=F.replace(/^500 11\.8px/,'600 10.5px');
-  for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5,yl=(Math.round(y(v)*dpr-.5)+.5)/dpr;ctx.lineWidth=1/dpr;ctx.setLineDash([4,4]);ctx.strokeStyle='#ea4d3c';ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(cW,yl);ctx.stroke();ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.fillStyle='#ea4d3c';tx(k,4,yy-1)}
-  if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,yl=(Math.round(y(sld.price)*dpr-.5)+.5)/dpr,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#8e8e93':'#ea4d3c';ctx.lineWidth=1/dpr;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(cW,yl);ctx.stroke();ctx.lineWidth=1;ctx.setLineDash([4,3]);tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
+  const lv=[];ctx.setLineDash([4,3]);ctx.textBaseline='bottom';ctx.font=F.replace(/^500 11\.8px/,'600 10.5px');
+  for(const p of positions)for(const[k,v]of[['TP',p.tp],['SL',p.sl]])if(v!=null){const yy=Math.round(y(v))+.5,yl=(Math.round(y(v)*dpr-.5)+.5)/dpr;ctx.lineWidth=1/dpr;ctx.setLineDash([4,4]);ctx.strokeStyle='#ea4d3c';ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(cW,yl);ctx.stroke();ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.fillStyle='#ea4d3c';tx(k,4,yy-1);lv.push([yy,v])}
+  if(sld&&sld.act&&sld.price!=null){const yy=Math.round(y(sld.price))+.5,yl=(Math.round(y(sld.price)*dpr-.5)+.5)/dpr,est=(sld.side==='buy'?sld.price-sld.open:sld.open-sld.price)*sld.lot*cs();ctx.strokeStyle=ctx.fillStyle=sld.bad?'#8e8e93':'#ea4d3c';ctx.lineWidth=1/dpr;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,yl);ctx.lineTo(cW,yl);ctx.stroke();ctx.lineWidth=1;ctx.setLineDash([4,3]);if(!sld.bad)lv.push([yy,sld.price]);tx((sld.k||'').toUpperCase()+' '+fp(sld.price)+(sld.del?' (hapus)':'  '+sg(est)+' USD'),4,yy-1)}
   // position lines
   ctx.font=F;LS('.5px');
   const tags=[],used=[];const LY=yy=>Math.round(yy)-2;
@@ -779,7 +779,8 @@ function draw(){if(!fontOK)return;ohlc();
   const by=Math.round(y(bid()))+.5,ay=Math.round(y(ask()))+.5;ctx.setLineDash([2,2]);if(ay!==by){ctx.strokeStyle=P.askLine;ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(cW,ay);ctx.stroke()}ctx.strokeStyle=SC.line;ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(cW,by);ctx.stroke();ctx.setLineDash([]);
   // axis tags
   ctx.textBaseline='middle';ctx.font=FA;LS('0px');
-  ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle=P.tagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,AX-5,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
+  ctx.font=F;LS('.8px');for(const[yy,c,v]of tags)if(yy>0&&yy<cH){ctx.fillStyle=P.tagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(cW+3,yy-6.5,AX-5,13);ctx.fillStyle=c;tx(fp(v),cW+6,yy)}
+  for(const[yy,v]of lv)if(yy>0&&yy<cH){ctx.fillStyle=P.tagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.fillStyle='#ea4d3c';tx(fp(v),cW+6,yy)}ctx.font=F;LS('0px');
   LS('.8px');for(const r of rects)for(const pv of[r.p1,r.p2]){const yy=Math.round(y(pv))+.5;if(yy>0&&yy<cH){ctx.fillStyle=P.zTagBg;ctx.fillRect(cW+2.5,yy-7,AX-4,14);ctx.fillStyle=P.zTagTx;tx(fp(pv),cW+6,yy)}}LS('0px');
   const rem=Math.max(0,Math.round((1-cprog)*tfMs/1000));
   LS('.8px');ctx.font=FA;const cd=$('cdn').value==='1';if(ay!==by){ctx.fillStyle=P.askBg;ctx.fillRect(cW+2.5,ay-7,AX-4,14);ctx.fillStyle=P.askTx;tx(fp(ask()),cW+6,ay)}ctx.fillStyle=SC.tag;ctx.fillRect(cW+2.5,by-7,AX-4,cd?32:14);ctx.fillStyle=P.bidTx;tx(fp(bid()),cW+6,by);
