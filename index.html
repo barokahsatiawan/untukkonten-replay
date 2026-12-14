@@ -843,7 +843,8 @@ $('shX').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').classList.remove('on')};
 $('shCl').onclick=()=>{$('sheet').classList.remove('on');close(sheetId,'')};
 $('shMod').onclick=()=>{const p=positions.find(q=>q.id===sheetId);if(p){const a=num('shSL'),b=num('shTP');p.sl=a>0?a:null;p.tp=b>0?b:null}$('sheet').classList.remove('on');render()};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;
+let tabStamp=0,tabDown=null;
+const tabsClick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;try{const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))ae.blur()}catch(_){}
   for(const t of $('tabs').children)t.classList.toggle('on',t===b);
   for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+view);
   {const fg=$('fig'),oc=$('oc'),vc=$('v-chart'),mi=$('mini');
@@ -851,6 +852,12 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.d
   $('chartIcons').style.visibility=$('chartIcons2').style.visibility=(view==='chart'||view==='quotes')?'visible':'hidden';
   $('bar').style.display=(view==='trade'||view==='history')?'none':'';
   $('ttl').textContent=(view==='chart')?$('lTf').textContent:b.textContent.trim();render()};
+$('tabs').onclick=e=>{if(performance.now()-tabStamp<600)return;tabsClick(e)};
+$('tabs').addEventListener('pointerdown',e=>{tabDown=e.target.closest('[data-v]');try{const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))ae.blur()}catch(_){}});
+$('tabs').addEventListener('pointerup',e=>{const b=e.target.closest('[data-v]');if(b&&b===tabDown){tabStamp=performance.now();tabsClick(e)}tabDown=null});
+$('tabs').addEventListener('pointercancel',()=>{tabDown=null});
+document.addEventListener('pointerdown',e=>{const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&!e.target.closest('input,select,textarea,label,button'))ae.blur()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT')e.target.blur()});
 $('scheme').onchange=$('cdn').onchange=$('ohlcOn').onchange=()=>draw();
 $('theme').value=theme;$('theme').onchange=()=>{theme=$('theme').value==='light'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('mt5sim_theme',theme)}catch(e){}draw()};
 $('sndTest').onclick=tuk;
