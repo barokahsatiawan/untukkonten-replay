@@ -773,7 +773,7 @@ $('bBack').onclick=back;
 $('bOc').onclick=()=>{$('oc').classList.toggle('off');draw()};
 $('bSpd').onclick=()=>{spdI=(spdI+1)%SPEEDS.length;if(!slowNow)$('bSpd').textContent=SPEEDS[spdI][0];toast('Kecepatan '+SPEEDS[spdI][0])};
 $('bX').onclick=()=>{mode=mode==='x'?'':'x';xh=null;$('bX').classList.toggle('on',mode==='x');$('bO').classList.remove('on');$('bNew').classList.remove('on');draw()};
-$('bO').onclick=()=>{mode=mode==='r'?'':'r';$('bO').classList.toggle('on',mode==='r');$('bX').classList.remove('on');$('bNew').classList.remove('on');if(mode==='r')toast('Tarik di chart untuk gambar kotak');draw()};
+$('bO').onclick=()=>{mode=mode==='r'?'':'r';$('bO').classList.toggle('on',mode==='r');$('bX').classList.remove('on');$('bNew').classList.remove('on');draw()};
 $('bF').onclick=()=>toast('Indikator belum tersedia');
 $('sell').onclick=()=>order('sell');$('buy').onclick=()=>order('buy');
 let hapL=null;const hap=()=>{try{if(navigator.vibrate)navigator.vibrate(10);if(!hapL){hapL=document.createElement('label');hapL.setAttribute('aria-hidden','true');hapL.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapL.appendChild(i);document.body.appendChild(hapL)}hapL.click()}catch(e){}};
