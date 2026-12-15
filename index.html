@@ -722,7 +722,7 @@ function draw(){if(!fontOK)return;ohlc();
   // time scale
   ctx.font='500 10px "Helvetica Neue",Helvetica,Arial,sans-serif';LS('.5px');ctx.textBaseline='top';ctx.strokeStyle=P.axTick;const every=Math.max(1,Math.ceil(84/cw));
   for(let i=Math.max(from,s);i<=endIdx;i++)if(i%every===0){const xx=Math.round(x(i))+.5;if(xx>=0&&xx<W-78){const bt=i<ci?bars[i].t:live.t+(i-ci)*tfMs;if(P.grid){ctx.save();ctx.strokeStyle=P.grid;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,cH);ctx.stroke();ctx.restore()}ctx.beginPath();ctx.moveTo(xx,cH+1.2);ctx.lineTo(xx,cH+4.6);ctx.stroke();ctx.fillStyle=P.axTx;tx(tAx(bt),xx+6,cH+(BT-10.8)/2+.5)}}
-  {const tx=Math.round(x(ci))+.5;if(tx>6&&tx<cW-6){ctx.fillStyle=P.tri;ctx.beginPath();ctx.moveTo(tx-4.75,cH);ctx.lineTo(tx+4.75,cH);ctx.lineTo(tx,cH-7.2);ctx.fill();ctx.fillStyle='#f2f2f7'}}
+  ctx.fillStyle='#f2f2f7';
   ctx.textAlign='left';ctx.fillStyle=P.corner;ctx.fillRect(cW+1,cH-22,AX-1,22);ctx.fillStyle=P.dots;for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cW+AX/2-6+k*6,cH-11,1.7,0,7);ctx.fill()}ctx.font=F;
   // rectangles (drawn objects)
   ctx.save();ctx.beginPath();ctx.rect(0,0,cW,cH);ctx.clip();
