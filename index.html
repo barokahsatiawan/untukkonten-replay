@@ -880,28 +880,8 @@ fig.addEventListener('wheel',e=>{e.preventDefault();cw=Math.min(40,Math.max(2,cw
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
-/* ---------- Monitor antar perangkat (PeerJS): simulator = host dengan kode tetap ---------- */
-const MONP=(()=>{const AL='abcdefghjkmnpqrstuvwxyz23456789';let code='';
-  try{code=localStorage.getItem('mt5sim_moncode')||''}catch(e){}
-  if(!/^[a-z0-9]{6}$/.test(code)){code='';for(let i=0;i<6;i++)code+=AL[Math.floor(Math.random()*AL.length)];try{localStorage.setItem('mt5sim_moncode',code)}catch(e){}}
-  const M={code,conns:new Set(),last:null,peer:null,st:'off',
-    url(){return new URL('monitor/?k='+code.toUpperCase(),location.href).href},
-    send(o){if(!o.hb)M.last=o;for(const c of M.conns){try{if(c.open)c.send(o)}catch(e){}}}};
-  let retry=0;
-  const start=()=>{if(typeof Peer==='undefined'||!location.protocol.startsWith('http'))return;
-    try{if(M.peer&&!M.peer.destroyed)M.peer.destroy()}catch(e){}
-    const pr=M.peer=new Peer('mt5mon-'+code,{debug:0});M.st='menyiapkan';M.ui&&M.ui();
-    pr.on('open',()=>{M.st='siap';retry=0;M.ui&&M.ui()});
-    pr.on('connection',c=>{c.on('open',()=>{M.conns.add(c);M.ui&&M.ui();if(M.last)try{c.send(M.last)}catch(e){}});
-      const rm=()=>{M.conns.delete(c);M.ui&&M.ui()};c.on('close',rm);c.on('error',rm)});
-    pr.on('disconnected',()=>{M.st='terputus';M.ui&&M.ui();setTimeout(()=>{try{if(!pr.destroyed)pr.reconnect()}catch(e){}},2000)});
-    pr.on('error',e=>{M.st=e&&e.type==='unavailable-id'?'dipakai tab lain':'galat';M.ui&&M.ui();
-      if(e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='unavailable-id'))setTimeout(start,Math.min(30000,3000*++retry))})};
-  setTimeout(start,800);
-  window.MONP_REF=M;return M})();
 /* ---------- kirim ringkasan akun ke halaman Monitor (/monitor/), satu browser ---------- */
 {const BC=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('mt5sim_mon'):null;let pt=0,last='';
-setInterval(()=>{const hb={hb:Date.now()};if(BC)BC.postMessage(hb);MONP.send(hb)},5000);
 const r2=v=>Math.round(v*100)/100;
 const pubSnap=()=>{pt=0;try{if(!live)return;const a=acct(),ac=tlAcc()||{};
   const snap={v:1,ts:Date.now(),sym:$('lSym').textContent,dg:digits,bid:bid(),ask:ask(),simT:live.t,bal:r2(balance),eq:r2(a.eq),mg:r2(a.mg),fl:r2(a.fl),cur:'USD',
@@ -910,7 +890,7 @@ const pubSnap=()=>{pt=0;try{if(!live)return;const a=acct(),ac=tlAcc()||{};
    pend:pend.filter(o=>!o.hidden).map(o=>({id:o.id,type:o.type,price:o.price,lot:o.lot,sl:o.sl==null?null:o.sl,tp:o.tp==null?null:o.tp})),
    hist:history.filter(h=>h.side).slice(0,150).map(h=>({id:h.id,side:h.side,lot:h.lot,open:h.open,close:h.close,t:h.t,ct:h.ct,profit:r2(h.profit),sl:h.sl==null?null:h.sl,tp:h.tp==null?null:h.tp}))};
   const z=JSON.stringify({...snap,ts:0});if(z===last)return;last=z;
-  try{localStorage.setItem('mt5sim_mon',JSON.stringify(snap))}catch(e){}if(BC)BC.postMessage(snap);MONP.send(snap)}catch(e){}};
+  try{localStorage.setItem('mt5sim_mon',JSON.stringify(snap))}catch(e){}if(BC)BC.postMessage(snap)}catch(e){}};
 const _r=render;render=function(){const r=_r.apply(this,arguments);if(!pt)pt=setTimeout(pubSnap,300);return r};
 setTimeout(pubSnap,1500);}
 /* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
@@ -1029,23 +1009,7 @@ Promise.all([document.fonts.load('500 10.8px "Roboto"'),document.fonts.ready]).c
 #simWM{position:fixed;inset:0;pointer-events:none;z-index:2147483646;overflow:hidden}
 #simWM i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font:900 clamp(56px,17vw,120px)/1 -apple-system,Arial,sans-serif;letter-spacing:.12em;color:rgba(160,160,160,.13);white-space:nowrap}
 #simWM b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);text-align:center;font:700 11px/1 -apple-system,Arial,sans-serif;letter-spacing:.14em;color:rgba(150,150,150,.55)}
-#monBadge{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:2147483647;border:0;border-radius:14px;padding:6px 10px;font:700 11px -apple-system,Arial,sans-serif;letter-spacing:.06em;background:#f2c94c;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#monBadge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}#monBadge i.on{background:#1f9d55}
-#monBox{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 170px);max-width:420px;margin:0 auto;z-index:2147483647;background:#161b22;color:#f0f3f6;border-radius:16px;padding:14px 16px;font:14px/1.45 -apple-system,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:none}
-#monBox.on{display:block}#monBox code{font:700 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f2c94c}
-#monBox .u{word-break:break-all;font-size:12px;color:#8b949e;margin:6px 0 10px}#monBox button{border:0;border-radius:10px;padding:8px 12px;margin-right:6px;font:600 13px -apple-system,Arial,sans-serif;background:#4c9aff;color:#fff}#monBox button.g{background:#2a313b}
 </style>
 <div id="simWM" aria-hidden="true"><i>SIMULASI</i><b>SIMULASI · BUKAN AKUN NYATA</b></div>
-<button id="monBadge" type="button"><i id="monDot"></i>SIMULASI · MONITOR</button>
-<div id="monBox"><div>Kode Monitor</div><code id="monCode"></code><div class="u" id="monUrl"></div><div id="monSt" style="font-size:12px;color:#8b949e;margin-bottom:10px"></div><button type="button" id="monCopy">Salin link</button><button type="button" id="monOpen" class="g">Buka</button><button type="button" id="monX" class="g">Tutup</button></div>
-<script>
-(function(){const $=id=>document.getElementById(id),M=window.MONP_REF;if(!M)return;
-$('monCode').textContent=M.code.toUpperCase();$('monUrl').textContent=M.url();
-M.ui=()=>{const n=M.conns.size;$('monDot').classList.toggle('on',n>0);$('monSt').textContent='Status: '+M.st+(n?' · '+n+' monitor tersambung':'')};M.ui();
-$('monBadge').onclick=()=>$('monBox').classList.toggle('on');$('monX').onclick=()=>$('monBox').classList.remove('on');
-$('monOpen').onclick=()=>window.open(M.url(),'_blank');
-$('monCopy').onclick=async()=>{try{await navigator.clipboard.writeText(M.url());$('monCopy').textContent='Tersalin ✓'}catch(e){$('monCopy').textContent='Salin manual'}setTimeout(()=>$('monCopy').textContent='Salin link',1500)};
-})();
-</script>
 </body>
 </html>
