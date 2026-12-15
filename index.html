@@ -877,6 +877,19 @@ fig.addEventListener('wheel',e=>{e.preventDefault();cw=Math.min(40,Math.max(2,cw
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
+/* ---------- kirim ringkasan akun ke halaman Monitor (/monitor/), satu browser ---------- */
+{const BC=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('mt5sim_mon'):null;let pt=0,last='';
+const r2=v=>Math.round(v*100)/100;
+const pubSnap=()=>{pt=0;try{if(!live)return;const a=acct(),ac=tlAcc()||{};
+  const snap={v:1,ts:Date.now(),sym:$('lSym').textContent,dg:digits,bid:bid(),ask:ask(),simT:live.t,bal:r2(balance),eq:r2(a.eq),mg:r2(a.mg),fl:r2(a.fl),cur:'USD',
+   acc:{name:ac.name||'',login:ac.login||'',server:ac.server||'',lev:num('lev')||500},
+   pos:positions.map(p=>({id:p.id,side:p.side,lot:p.lot,open:p.open,t:p.t,sl:p.sl==null?null:p.sl,tp:p.tp==null?null:p.tp,pl:r2(pl(p))})),
+   pend:pend.filter(o=>!o.hidden).map(o=>({id:o.id,type:o.type,price:o.price,lot:o.lot,sl:o.sl==null?null:o.sl,tp:o.tp==null?null:o.tp})),
+   hist:history.filter(h=>h.side).slice(0,150).map(h=>({id:h.id,side:h.side,lot:h.lot,open:h.open,close:h.close,t:h.t,ct:h.ct,profit:r2(h.profit),sl:h.sl==null?null:h.sl,tp:h.tp==null?null:h.tp}))};
+  const z=JSON.stringify({...snap,ts:0});if(z===last)return;last=z;
+  try{localStorage.setItem('mt5sim_mon',JSON.stringify(snap))}catch(e){}if(BC)BC.postMessage(snap)}catch(e){}};
+const _r=render;render=function(){const r=_r.apply(this,arguments);if(!pt)pt=setTimeout(pubSnap,300);return r};
+setTimeout(pubSnap,1500);}
 /* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
 const SYNC={tx:0,rx:0,err:'',pe:0,peer:null,conn:null,role:'',code:'',ready:false,applying:false,sent:{},t:0,lastHeavy:0,mid:0,asm:{},tries:0,want:false};
 const NOSYNC=/^(file|snd|vol|syncCode|theme|q[A-Z]|sh[A-Z])/;
