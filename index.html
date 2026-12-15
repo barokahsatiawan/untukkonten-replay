@@ -459,15 +459,18 @@ function checkStops(){for(const p of positions.slice()){const x=p.side==='buy'?b
 const TLD={
 en:{balance:'Balance',equity:'Equity',margin:'Margin',freeMargin:'Free Margin',marginLevel:'Margin Level (%)',positions:'Positions',orders:'Orders',deals:'Deals',filled:'filled',profit:'Profit',swap:'Swap',commission:'Commission',all:'All',today:'Today',lastHour:'Last hour',deposit:'Deposit',withdraw:'Withdrawal',accounts:'Accounts',funds:'Deposit & withdrawal (simulated)',amount:'Amount (USD)',demoAccount:'Demo Account',leverage:'Leverage',close:'Close',newOrder:'New Order',lot:'Lot',sellMkt:'Sell by Market',buyMkt:'Buy by Market',sort:'Sort',period:'Period',balanceOp:'Balance',closePos:'Close position',modPos:'Modify position',trade:'Trade',chart:'Chart',charges:'Charges',sheetAcc:'The balance changes through simulated trades and simulated deposits/withdrawals.',depOk:'Deposit completed',wdOk:'Withdrawal completed',noFree:'Not enough free margin',switchWarn:'Switching accounts closes all open positions. Continue?',delAcc:'Delete account',delWarn:'Delete this account and its history?',newAccount:'New Account',mailbox:'Mailbox',news:'News',econCal:'Economic calendar',chatMsg:'Chat and Messages',signMql:'Sign in to MQL5.community!',community:'Traders Community',algo:'MQL5 Algo Trading',otpSub:'One-time password generator',interface:'Interface',charts:'Charts',journal:'Journal',settings:'Settings',candleColor:'Candle color',theme:'Theme',dark:'Dark',light:'Light',empty:'Journal is empty',name:'Name',login:'Login',server:'Server',broker:'Broker',create:'Create',cancel:'Cancel',balTitle:'Balance',balDesc:"Quickly navigate to account deposit/withdrawal pages on your broker's website",bulk:'Bulk operations',closeAll:'Close All Positions',closeLoss:'Close Losing Positions',noPos:'No positions',startCap:'Starting capital',tapHint:'Tap a deal for details'},
 id:{balance:'Saldo',equity:'Ekuitas',margin:'Margin',freeMargin:'Margin Bebas',marginLevel:'Level Margin (%)',positions:'Posisi',orders:'Order',deals:'Persetujuan',filled:'terisi',profit:'Profit',swap:'Swap',commission:'Komisi',all:'Semua',today:'Hari ini',lastHour:'1 jam terakhir',deposit:'Deposit',withdraw:'Penarikan',accounts:'Akun',funds:'Deposit & penarikan (simulasi)',amount:'Jumlah (USD)',demoAccount:'Akun Demo',leverage:'Leverage',close:'Tutup',newOrder:'Order Baru',lot:'Lot',sellMkt:'Sell di Market',buyMkt:'Buy di Market',sort:'Urutkan',period:'Periode',balanceOp:'Saldo',closePos:'Tutup posisi',modPos:'Ubah posisi',trade:'Trading',chart:'Grafik',charges:'Biaya',sheetAcc:'Saldo berubah lewat trade simulasi serta deposit/penarikan simulasi.',depOk:'Deposit berhasil',wdOk:'Penarikan berhasil',noFree:'Margin bebas tidak cukup',switchWarn:'Pindah akun akan menutup semua posisi terbuka. Lanjutkan?',delAcc:'Hapus akun',delWarn:'Hapus akun ini beserta riwayatnya?',newAccount:'Akun Baru',mailbox:'Kotak Surat',news:'Berita',econCal:'Kalender ekonomi',chatMsg:'Obrolan dan Pesan',signMql:'Masuk ke MQL5.community!',community:'Komunitas Trader',algo:'MQL5 Algo Trading',otpSub:'Pembuat kata sandi sekali pakai',interface:'Tampilan',charts:'Grafik',journal:'Jurnal',settings:'Pengaturan',candleColor:'Warna candle',theme:'Tema',dark:'Gelap',light:'Terang',empty:'Jurnal kosong',name:'Nama',login:'Login',server:'Server',broker:'Broker',create:'Buat',cancel:'Batal',balTitle:'Saldo',balDesc:'Buka halaman deposit/penarikan akun di situs broker Anda dengan cepat',bulk:'Operasi massal',closeAll:'Tutup Semua Posisi',closeLoss:'Tutup Posisi Rugi',noPos:'Tidak ada posisi',startCap:'Modal awal',tapHint:'Ketuk transaksi untuk rincian'}};
-const BRK={Exness:{company:'Exness Technologies Ltd',access:'Access Point #2',mail:'Welcome to the trading platform - Trading Platform',servers:['Exness-MT5Real','Exness-MT5Real8','Exness-MT5Trial'],cm:(k,r)=>r?(k==='DEPOSIT'?'D':'W')+'-ALLINT-USD-INT-'+r:(k==='DEPOSIT'?'D':'W')+'-NULL'},
- Vantage:{company:'Vantage Markets (Pty) Ltd',access:'AS06',mail:'You have registered a new account - Vantage Markets',servers:['VantageMarkets-Live 21','VantageMarkets-Live 19','VantageMarkets-Live 4'],cm:k=>k==='DEPOSIT'?'Deposit-MY-Bangking-CPS':'Withdraw-MY-CPS'}};
-let TL={lang:'id',act:'a1',accs:[{id:'a1',name:'Demo #1',login:'10000001',server:'Exness-MT5Real',broker:'Exness'}]};
+const BRK={Demo:{company:'Simulator Replay (fiktif)',access:'Sim Point',mail:'Selamat datang di Simulator Replay - akun SIMULASI',servers:['Demo-Sim1','Demo-Sim2','Demo-Sim3'],cm:(k,r)=>(k==='DEPOSIT'?'SIM-DEP':'SIM-WD')+(r?'-'+r:'')}};
+/* nama broker/server asli tidak dipakai: aplikasi ini simulasi */
+const BRAND=/exness|vantage|ic ?markets|xm ?global|\bxm\b|hfm|hotforex|\bfbs\b|octa|fxpro|pepperstone|tickmill|oanda|avatrade|admiral|roboforex|mifx|monex|didimax|valbury|finex|fxtm|forextime|axi|thinkmarkets|fusion ?markets|real|live/i;
+const unbrand=(v,d)=>(v&&BRAND.test(v))?d:v;
+let TL={lang:'id',act:'a1',accs:[{id:'a1',name:'Demo #1',login:'10000001',server:'Demo-Sim1',broker:'Demo'}]};
 let tlSeg='Positions',tlDesc=false,tlPer=0,tlFold={pos:false,ord:false},tlO=null,tlTx=0,jr=[],tlSig='',tlStick=true;
 try{const o=JSON.parse(localStorage.getItem('mt5sim_tl')||'null');if(o&&o.accs&&o.accs.length){TL.lang=o.lang==='en'?'en':'id';TL.accs=o.accs;TL.act=o.accs.some(a=>a.id===o.act)?o.act:o.accs[0].id}}catch(e){}
+for(const a of TL.accs){a.broker='Demo';a.name=unbrand(a.name,'Demo');a.company=unbrand(a.company,'');a.server=unbrand(a.server,'Demo-Sim1');a.access=unbrand(a.access,'')}
 const T=k=>(TLD[TL.lang]||TLD.id)[k]||TLD.en[k]||k;
 const tlSave=()=>{try{localStorage.setItem('mt5sim_tl',JSON.stringify({lang:TL.lang,act:TL.act,accs:TL.accs.map(a=>({id:a.id,name:a.name,login:a.login,server:a.server,broker:a.broker,company:a.company,access:a.access,auto:a.auto}))}))}catch(e){}};
 function tlHdr(a){const b=tlBrk(a);if(a.auto!==false){const tf=$('lTf').textContent||'';return{l1:(symN()||'SYMBOL').toUpperCase(),l2:$('descI').value||(tf?'Timeframe '+tf:''),l3:(a.login||'')+' - '+(csvFile||(symN()+(tf?'_'+tf:''))),l4:a.access||b.access}}return{l1:a.name||'Demo',l2:a.company||b.company,l3:(a.login||'')+' - '+(a.server||''),l4:a.access||b.access}}
-const tlAcc=()=>TL.accs.find(a=>a.id===TL.act)||TL.accs[0],tlBrk=a=>BRK[(a||tlAcc()).broker]||BRK.Exness;
+const tlAcc=()=>TL.accs.find(a=>a.id===TL.act)||TL.accs[0],tlBrk=a=>BRK[(a||tlAcc()).broker]||BRK.Demo;
 const symN=()=>$('lSym').textContent||'';
 const BLU='#3D85F6',RED='#E0483E';
 const m2=v=>{const t=money(v);return /^-[0\s.]*$/.test(t)?t.slice(1):t};
@@ -544,7 +547,7 @@ function tlSheet(){
     h=SC(`<div style="padding:16px 16px 8px"><b style="font-size:17px">${T('newOrder')}</b></div><div style="padding:0 16px 8px"><input id="tlLot" class="tlin" inputmode="decimal" value="${esc($('lot').value)}" placeholder="${T('lot')}"></div><div class="tlg2"><button data-a="osell" style="color:${RED}">${T('sellMkt')}</button><button data-a="obuy" style="color:${BLU}">${T('buyMkt')}</button></div>`)+SC(SB(T('close'),'x','strong'),'mt');
   }else if(o.k==='newacc'){
     const bs=Object.keys(BRK);
-    h=SC(`<div style="padding:16px 16px 4px"><b style="font-size:17px">${T('newAccount')}</b></div><div style="padding:6px 16px 12px;display:grid;gap:8px"><input id="naN" class="tlin" placeholder="${T('name')}" value="Demo #${TL.accs.length+1}"><input id="naL" class="tlin" inputmode="numeric" placeholder="${T('login')}" value="${10000001+TL.accs.length}"><select id="naB" class="tlin">${bs.map(x=>`<option>${x}</option>`).join('')}</select><select id="naS" class="tlin">${BRK.Exness.servers.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="tlg2"><button data-a="x">${T('cancel')}</button><button data-a="mkacc" style="color:#3D8BFF">${T('create')}</button></div>`)+'';
+    h=SC(`<div style="padding:16px 16px 4px"><b style="font-size:17px">${T('newAccount')}</b></div><div style="padding:6px 16px 12px;display:grid;gap:8px"><input id="naN" class="tlin" placeholder="${T('name')}" value="Demo #${TL.accs.length+1}"><input id="naL" class="tlin" inputmode="numeric" placeholder="${T('login')}" value="${10000001+TL.accs.length}"><select id="naB" class="tlin">${bs.map(x=>`<option>${x}</option>`).join('')}</select><select id="naS" class="tlin">${BRK.Demo.servers.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="tlg2"><button data-a="x">${T('cancel')}</button><button data-a="mkacc" style="color:#3D8BFF">${T('create')}</button></div>`)+'';
   }else if(o.k==='baldlg'){
     h=`<div class="tlcd2"><b>${T('balTitle')}</b><p>${T('balDesc')}</p><button data-a="fopen" data-k="DEPOSIT">${T('deposit')}</button><button data-a="fopen" data-k="WITHDRAWAL">${T('withdraw')}</button><button data-a="x">${T('cancel')}</button></div>`;
   }else if(o.k==='fund'){
@@ -618,7 +621,7 @@ function tlClick(e){
   else if(a==='dep')tlMove('DEPOSIT');else if(a==='wd')tlMove('WITHDRAWAL');
   else if(a==='useacc')tlSwitch(k);
   else if(a==='delacc'){if(!confirm(T('delWarn')))return;TL.accs=TL.accs.filter(x=>x.id!==k);tlSave();stgView();tlSheet()}
-  else if(a==='mkacc'){const b=$('naB').value,n={id:'a'+Date.now().toString(36),name:($('naN').value||'Demo').slice(0,30),login:($('naL').value||'10000000').replace(/\D/g,'').slice(0,12)||'10000000',server:$('naS').value,broker:b,bal:null,hist:[],tx:null};TL.accs.push(n);tlSave();tlO=null;tlSheet();tlSwitch(n.id)}
+  else if(a==='mkacc'){const b=$('naB').value,n={id:'a'+Date.now().toString(36),name:unbrand(($('naN').value||'Demo').slice(0,30),'Demo'),login:($('naL').value||'10000000').replace(/\D/g,'').slice(0,12)||'10000000',server:$('naS').value,broker:b,bal:null,hist:[],tx:null};TL.accs.push(n);tlSave();tlO=null;tlSheet();tlSwitch(n.id)}
   else if(a==='setlang'){TL.lang=k;tlSave();tlSig='';stgView();tlSheet();render()}
   else if(a==='scheme'){$('scheme').value=k;$('scheme').onchange();tlSheet()}
   else if(a==='theme'){$('theme').value=k;$('theme').onchange();tlSig='';tlSheet()}
@@ -632,7 +635,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#v-trade,#v-history,#
 document.addEventListener('touchstart',()=>{},{passive:true});
 stgView();
 function acFill(){const a=tlAcc(),b=tlBrk(a);$('acAuto').value=a.auto===false?'0':'1';$('acN').value=a.name||'';$('acC').value=a.company||b.company;$('acL').value=a.login||'';$('acS').value=a.server||'';$('acA').value=a.access||b.access}
-for(const k of['acAuto','acN','acC','acL','acS','acA'])$(k).addEventListener('change',()=>{const a=tlAcc();a.auto=$('acAuto').value!=='0';a.name=$('acN').value.slice(0,40);a.company=$('acC').value.slice(0,60);a.login=$('acL').value.replace(/\D/g,'').slice(0,12);a.server=$('acS').value.slice(0,40);a.access=$('acA').value.slice(0,40);tlSave();stgView()});
+for(const k of['acAuto','acN','acC','acL','acS','acA'])$(k).addEventListener('change',()=>{const a=tlAcc();a.auto=$('acAuto').value!=='0';a.name=unbrand($('acN').value.slice(0,40),'Demo');a.company=unbrand($('acC').value.slice(0,60),'');a.login=$('acL').value.replace(/\D/g,'').slice(0,12);a.server=unbrand($('acS').value.slice(0,40),'Demo-Sim1');a.access=unbrand($('acA').value.slice(0,40),'');tlSave();stgView()});
 {const _lb=loadBars;loadBars=function(){const r=_lb.apply(this,arguments);try{stgView()}catch(e){}return r}}
 acFill();
 /* ---------- panels ---------- */
@@ -877,8 +880,28 @@ fig.addEventListener('wheel',e=>{e.preventDefault();cw=Math.min(40,Math.max(2,cw
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key===' '){e.preventDefault();playing?pause():play()}else if(/^b$/i.test(e.key))order('buy');else if(/^s$/i.test(e.key))order('sell');else if(e.key==='ArrowRight'){pause();stepCandle()}else if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(draw);ro.observe(fig);
+/* ---------- Monitor antar perangkat (PeerJS): simulator = host dengan kode tetap ---------- */
+const MONP=(()=>{const AL='abcdefghjkmnpqrstuvwxyz23456789';let code='';
+  try{code=localStorage.getItem('mt5sim_moncode')||''}catch(e){}
+  if(!/^[a-z0-9]{6}$/.test(code)){code='';for(let i=0;i<6;i++)code+=AL[Math.floor(Math.random()*AL.length)];try{localStorage.setItem('mt5sim_moncode',code)}catch(e){}}
+  const M={code,conns:new Set(),last:null,peer:null,st:'off',
+    url(){return new URL('monitor/?k='+code.toUpperCase(),location.href).href},
+    send(o){if(!o.hb)M.last=o;for(const c of M.conns){try{if(c.open)c.send(o)}catch(e){}}}};
+  let retry=0;
+  const start=()=>{if(typeof Peer==='undefined'||!location.protocol.startsWith('http'))return;
+    try{if(M.peer&&!M.peer.destroyed)M.peer.destroy()}catch(e){}
+    const pr=M.peer=new Peer('mt5mon-'+code,{debug:0});M.st='menyiapkan';M.ui&&M.ui();
+    pr.on('open',()=>{M.st='siap';retry=0;M.ui&&M.ui()});
+    pr.on('connection',c=>{c.on('open',()=>{M.conns.add(c);M.ui&&M.ui();if(M.last)try{c.send(M.last)}catch(e){}});
+      const rm=()=>{M.conns.delete(c);M.ui&&M.ui()};c.on('close',rm);c.on('error',rm)});
+    pr.on('disconnected',()=>{M.st='terputus';M.ui&&M.ui();setTimeout(()=>{try{if(!pr.destroyed)pr.reconnect()}catch(e){}},2000)});
+    pr.on('error',e=>{M.st=e&&e.type==='unavailable-id'?'dipakai tab lain':'galat';M.ui&&M.ui();
+      if(e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='unavailable-id'))setTimeout(start,Math.min(30000,3000*++retry))})};
+  setTimeout(start,800);
+  window.MONP_REF=M;return M})();
 /* ---------- kirim ringkasan akun ke halaman Monitor (/monitor/), satu browser ---------- */
 {const BC=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('mt5sim_mon'):null;let pt=0,last='';
+setInterval(()=>{const hb={hb:Date.now()};if(BC)BC.postMessage(hb);MONP.send(hb)},5000);
 const r2=v=>Math.round(v*100)/100;
 const pubSnap=()=>{pt=0;try{if(!live)return;const a=acct(),ac=tlAcc()||{};
   const snap={v:1,ts:Date.now(),sym:$('lSym').textContent,dg:digits,bid:bid(),ask:ask(),simT:live.t,bal:r2(balance),eq:r2(a.eq),mg:r2(a.mg),fl:r2(a.fl),cur:'USD',
@@ -887,7 +910,7 @@ const pubSnap=()=>{pt=0;try{if(!live)return;const a=acct(),ac=tlAcc()||{};
    pend:pend.filter(o=>!o.hidden).map(o=>({id:o.id,type:o.type,price:o.price,lot:o.lot,sl:o.sl==null?null:o.sl,tp:o.tp==null?null:o.tp})),
    hist:history.filter(h=>h.side).slice(0,150).map(h=>({id:h.id,side:h.side,lot:h.lot,open:h.open,close:h.close,t:h.t,ct:h.ct,profit:r2(h.profit),sl:h.sl==null?null:h.sl,tp:h.tp==null?null:h.tp}))};
   const z=JSON.stringify({...snap,ts:0});if(z===last)return;last=z;
-  try{localStorage.setItem('mt5sim_mon',JSON.stringify(snap))}catch(e){}if(BC)BC.postMessage(snap)}catch(e){}};
+  try{localStorage.setItem('mt5sim_mon',JSON.stringify(snap))}catch(e){}if(BC)BC.postMessage(snap);MONP.send(snap)}catch(e){}};
 const _r=render;render=function(){const r=_r.apply(this,arguments);if(!pt)pt=setTimeout(pubSnap,300);return r};
 setTimeout(pubSnap,1500);}
 /* ---------- sinkron antar perangkat (WebRTC lewat PeerJS, tanpa akun) ---------- */
@@ -1002,5 +1025,27 @@ Promise.all([document.fonts.load('500 10.8px "Roboto"'),document.fonts.ready]).c
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<style>
+#simWM{position:fixed;inset:0;pointer-events:none;z-index:2147483646;overflow:hidden}
+#simWM i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font:900 clamp(56px,17vw,120px)/1 -apple-system,Arial,sans-serif;letter-spacing:.12em;color:rgba(160,160,160,.13);white-space:nowrap}
+#simWM b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);text-align:center;font:700 11px/1 -apple-system,Arial,sans-serif;letter-spacing:.14em;color:rgba(150,150,150,.55)}
+#monBadge{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:2147483647;border:0;border-radius:14px;padding:6px 10px;font:700 11px -apple-system,Arial,sans-serif;letter-spacing:.06em;background:#f2c94c;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#monBadge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}#monBadge i.on{background:#1f9d55}
+#monBox{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 170px);max-width:420px;margin:0 auto;z-index:2147483647;background:#161b22;color:#f0f3f6;border-radius:16px;padding:14px 16px;font:14px/1.45 -apple-system,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:none}
+#monBox.on{display:block}#monBox code{font:700 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f2c94c}
+#monBox .u{word-break:break-all;font-size:12px;color:#8b949e;margin:6px 0 10px}#monBox button{border:0;border-radius:10px;padding:8px 12px;margin-right:6px;font:600 13px -apple-system,Arial,sans-serif;background:#4c9aff;color:#fff}#monBox button.g{background:#2a313b}
+</style>
+<div id="simWM" aria-hidden="true"><i>SIMULASI</i><b>SIMULASI · BUKAN AKUN NYATA</b></div>
+<button id="monBadge" type="button"><i id="monDot"></i>SIMULASI · MONITOR</button>
+<div id="monBox"><div>Kode Monitor</div><code id="monCode"></code><div class="u" id="monUrl"></div><div id="monSt" style="font-size:12px;color:#8b949e;margin-bottom:10px"></div><button type="button" id="monCopy">Salin link</button><button type="button" id="monOpen" class="g">Buka</button><button type="button" id="monX" class="g">Tutup</button></div>
+<script>
+(function(){const $=id=>document.getElementById(id),M=window.MONP_REF;if(!M)return;
+$('monCode').textContent=M.code.toUpperCase();$('monUrl').textContent=M.url();
+M.ui=()=>{const n=M.conns.size;$('monDot').classList.toggle('on',n>0);$('monSt').textContent='Status: '+M.st+(n?' · '+n+' monitor tersambung':'')};M.ui();
+$('monBadge').onclick=()=>$('monBox').classList.toggle('on');$('monX').onclick=()=>$('monBox').classList.remove('on');
+$('monOpen').onclick=()=>window.open(M.url(),'_blank');
+$('monCopy').onclick=async()=>{try{await navigator.clipboard.writeText(M.url());$('monCopy').textContent='Tersalin ✓'}catch(e){$('monCopy').textContent='Salin manual'}setTimeout(()=>$('monCopy').textContent='Salin link',1500)};
+})();
+</script>
 </body>
 </html>
