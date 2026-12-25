@@ -400,12 +400,16 @@ function initAudio(){
   try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();gainN=AC.createGain();gainN.connect(AC.destination);setVol();
     TUKS.forEach((d,k)=>{const bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       const p=AC.decodeAudioData(u.buffer,b=>{tukBufs[k]=b},()=>{});if(p&&p.catch)p.catch(()=>{})})}
-  if(AC.state==='suspended')AC.resume()}catch(e){}
+  if(AC.state!=='running')AC.resume()}catch(e){}
 }
+/* iPhone: bunyi tetap keluar walau tombol senyap aktif */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
 function setVol(){if(gainN)gainN.gain.value=(+$('vol').value||0)/100}
 function tuk(){
   try{initAudio();const k=+$('snd').value;if(!AC||k<0||!tukBufs[k])return;setVol();const t=Math.max(AC.currentTime,tukNext);
-    const s=AC.createBufferSource();s.buffer=tukBufs[k];s.connect(gainN);s.start(t);tukNext=t+.07}catch(e){}
+    if(t-AC.currentTime>2.4)return;/* entry sangat banyak sekaligus: antrean bunyi dibatasi ±2,5 detik */
+    const s=AC.createBufferSource();s.buffer=tukBufs[k];s.connect(gainN);s.start(t);tukNext=t+.06}catch(e){}
 }
 document.addEventListener('pointerdown',initAudio);document.addEventListener('touchend',initAudio);
 let zoneLog=[],zoneUsed=[];
